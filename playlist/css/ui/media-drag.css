@@ -52,6 +52,13 @@
 .note-blocks:has(> [data-float]) > :is(.note-text, .code-container) + :is(.note-text, .code-container) {
     margin-top: calc(12px + var(--gap-lines, 0) * 1lh);
 }
+@media (any-pointer: coarse) {
+    .note-text > p[contenteditable="false"] {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
 .note-text > p[contenteditable="false"], .copy-code[contenteditable="false"] {
     cursor: grab;
     touch-action: pinch-zoom;

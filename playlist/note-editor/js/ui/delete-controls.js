@@ -142,7 +142,13 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearHold();
             return;
         }
-        // Long press owns this gesture. A normal drag still reorders items.
+        // Keep a stationary hold for deletion, but let a finger drag move the text.
+        if (event.pointerType === 'touch' && anchor?.matches('.note-text > p') &&
+            Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 11) {
+            clear();
+            return;
+        }
+        // Other long presses extend the selection.
         event.stopImmediatePropagation();
         if (event.cancelable) event.preventDefault();
         const hit = document.elementFromPoint(event.clientX, event.clientY);

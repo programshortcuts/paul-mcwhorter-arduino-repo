@@ -59,6 +59,12 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         const field = event.target;
         if (field.matches('[data-field]') && field.isContentEditable) NoteSteps.readField(field);
     });
+    container.addEventListener('click', event => {
+        const title = event.target.closest('[data-field="title"]');
+        if (title && !title.isContentEditable && !event.defaultPrevented) {
+            title.closest('.note-step').classList.toggle('is-compact');
+        }
+    });
     container.addEventListener('dblclick', event => {
         if (event.target.matches('[data-field]')) NoteSteps.editField(event.target);
     });

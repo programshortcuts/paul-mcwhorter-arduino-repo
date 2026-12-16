@@ -1,5 +1,6 @@
 .note-step {
-    width: 92%;
+    --step-width: 92%;
+    width: var(--step-width);
     padding: 2%;
     margin: 2%;
     border: 1px solid blue;

@@ -9,6 +9,14 @@
     margin-bottom: 10px;
 }
 
+.note-step.is-compact {
+    width: calc(var(--step-width) * .75);
+}
+
+.note-step [data-field="title"][contenteditable="false"] {
+    cursor: pointer;
+}
+
 /* Keep the first text or code block even when media comes before it. */
 .note-step.is-compact > .add-menu,
 .note-step.is-compact > .note-blocks > :not(.note-text, .code-container),

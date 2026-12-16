@@ -310,7 +310,8 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             if (step && key === 'enter') cyclePreview(event, step);
             return;
         }
-        if (step && target === step && event.shiftKey && key === 'enter') {
+        if (step && key === 'enter' && ((target === step && event.shiftKey) ||
+            (!event.shiftKey && !target.isContentEditable && target.matches('[data-field="title"]')))) {
             event.preventDefault();
             if (!event.repeat) step.classList.toggle('is-compact');
             return;
