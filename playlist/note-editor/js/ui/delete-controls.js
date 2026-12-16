@@ -181,8 +181,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
     document.addEventListener('keyup', event => {
         if (modifierTap && ['Shift', 'Meta', 'Control'].includes(event.key)) clear();
     });
-    // A phone keyboard can report Shift on Backspace after a newline.
-    // Require a separate Shift press before deleting an entire item during editing.
+    // Keep the desktop Shift+Delete shortcut tied to an explicit Shift press.
     let shiftPressed = false;
     window.addEventListener('keyup', event => {
         if (event.key === 'Shift') shiftPressed = false;
@@ -247,6 +246,11 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             return;
         }
         if (command || event.altKey || event.repeat) return;
+        // Touch keyboards can synthesize Shift or retarget Backspace during editing.
+        // Leave deletion to the keyboard even if focus briefly leaves the field.
+        const touchKeyboard = matchMedia('(pointer: coarse)').matches ||
+            (editing && navigator.maxTouchPoints > 0);
+        if (touchKeyboard && (editing || event.key === 'Backspace')) return;
         if (editing && !(event.shiftKey && shiftPressed)) return;
         if (range.length && !editing) {
             event.preventDefault();
