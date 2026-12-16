@@ -181,8 +181,18 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
     document.addEventListener('keyup', event => {
         if (modifierTap && ['Shift', 'Meta', 'Control'].includes(event.key)) clear();
     });
-    window.addEventListener('blur', () => { modifierTap = false; });
+    // A phone keyboard can report Shift on Backspace after a newline.
+    // Require a separate Shift press before deleting an entire item during editing.
+    let shiftPressed = false;
+    window.addEventListener('keyup', event => {
+        if (event.key === 'Shift') shiftPressed = false;
+    }, true);
+    window.addEventListener('blur', () => {
+        modifierTap = false;
+        shiftPressed = false;
+    });
     document.addEventListener('keydown', event => {
+        if (event.key === 'Shift') shiftPressed = true;
         if (dialog.open || event.isComposing || event.defaultPrevented) return;
         const target = event.target;
         const editing = target.isContentEditable || target.matches('input, textarea, select');
@@ -237,6 +247,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             return;
         }
         if (command || event.altKey || event.repeat) return;
+        if (editing && !(event.shiftKey && shiftPressed)) return;
         if (range.length && !editing) {
             event.preventDefault();
             confirmRemoval(range);
@@ -248,7 +259,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             if (!container.contains(target) || target.closest('input, textarea, select, summary')) return;
             if (!el || (el.matches('.note-step') && target !== el)) return;
         } else {
-            if (editing || !window.getSelection().isCollapsed) return;
+            if (!window.getSelection().isCollapsed) return;
             if (!el && selected?.isConnected) el = selected;
             if (!el) return;
         }
