@@ -114,6 +114,17 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         const current = event.target.closest(selector) || event.target;
         const origin = navigationBox(current, !vertical);
         event.preventDefault();
+        // The preceding line can be far to the left of a right-hand column.
+        if (vertical && !forward && current.matches('.note-text > p')) {
+            const text = current.parentElement;
+            const neighbor = NoteSteps.textNeighbor(text);
+            if (neighbor) {
+                const first = neighbor.matches('.media-block') ? neighbor : text;
+                const previous = current.previousElementSibling ||
+                    first.previousElementSibling?.querySelector(':scope > p:last-child');
+                if (previous && nodes.includes(previous)) return go(event, previous);
+            }
+        }
         let best, score = Infinity;
         for (const node of nodes) {
             if (node === current) continue;
@@ -390,6 +401,9 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         } else if (key === 'enter') {
             if (target === page || target === document.body) go(event, steps[0]);
             else if (target === step) go(event, items(step)[0]);
+            else if (target.matches('.code-container, pre.copy-code')) {
+                go(event, target.closest('.code-container')?.querySelector(':scope > button'));
+            }
             else if (target.matches('img, video')) {
                 event.preventDefault();
                 zoom.toggleMedia(target.closest('.media-block'));

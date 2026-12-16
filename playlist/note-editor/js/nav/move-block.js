@@ -204,6 +204,50 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         };
     }
 
+    // A line entering an occupied column belongs after its existing paragraphs.
+    function enterColumn(fields, blocks, key) {
+        const source = fields[0].parentElement;
+        if (!source.matches('.note-text') || key === 'ArrowUp' ||
+            !fields.every(row => row.parentElement === source) ||
+            !fields.includes(source.lastElementChild) || NoteSteps.textNeighbor(source)) return;
+        const next = source.nextElementSibling;
+        const media = next?.matches('.media-block[data-float]');
+        let column = media ? next.nextElementSibling : next;
+        if (!column?.matches('.note-text')) return;
+        if (media) {
+            if (NoteSteps.textNeighbor(column) !== next) return;
+            while (column.nextElementSibling?.matches('.note-text') &&
+                NoteSteps.textNeighbor(column.nextElementSibling) === next) {
+                column = column.nextElementSibling;
+            }
+        } else if (!column.matches('[data-code-side]:has(+ .code-container)')) return;
+        const side = media ? (next.dataset.float === 'left' ? 'right' : 'left') : column.dataset.codeSide;
+        if (key !== 'ArrowDown' && (key === 'ArrowRight') !== (side === 'right')) return;
+
+        const index = Number(source.dataset.block);
+        const original = blocks[index], destination = blocks[column.dataset.block];
+        const rows = [...source.children];
+        const moving = rows.filter(row => fields.includes(row));
+        const whole = moving.length === rows.length;
+        return forward => {
+            if (forward) {
+                column.append(...moving);
+                if (whole) {
+                    source.remove();
+                    blocks.splice(index, 1);
+                }
+            } else {
+                if (whole) {
+                    next.before(source);
+                    blocks.splice(index, 0, original);
+                }
+                source.append(...rows);
+            }
+            if (!whole) history.syncText(source, original);
+            history.syncText(column, destination);
+        };
+    }
+
     // Reverse a move out of a side column only while the same rows and
     // adjacent blocks are still present. Ordinary moves keep their usual order.
     const sideOrigins = new WeakMap();
@@ -333,8 +377,9 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             for (const change of ordered) change(redo);
         }
         zoom.collapse();
-        const sideMove = vertical && (returnToColumn(fields, blocks, forward) ||
-            moveSideParagraphs(fields, blocks, forward));
+        const sideMove = (vertical && returnToColumn(fields, blocks, forward)) ||
+            enterColumn(fields, blocks, event.key) ||
+            (vertical && moveSideParagraphs(fields, blocks, forward));
         if (sideMove) {
             sideMove(true);
             history.record(sideMove);
