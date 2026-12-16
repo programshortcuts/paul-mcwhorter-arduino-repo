@@ -4,11 +4,13 @@
     const root = host.documentElement;
 
     if (host === document) {
+        let dark = true;
         try {
-            root.classList.toggle('dark-mode', localStorage.getItem(key) === 'true');
+            dark = localStorage.getItem(key) !== 'false';
         } catch {
-            // The shortcut still works when browser storage is disabled.
+            // Keep the default when browser storage is disabled.
         }
+        root.classList.toggle('dark-mode', dark);
     } else {
         document.documentElement.classList.toggle('dark-mode', root.classList.contains('dark-mode'));
     }

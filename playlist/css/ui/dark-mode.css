@@ -36,7 +36,11 @@
     border-color: #7095c5;
 }
 
-.dark-mode .lesson-page:focus,
+.dark-mode .main-landing-page:focus,
+.dark-mode .note-step:focus {
+    background-color: color-mix(in srgb, var(--focus-background) 60%, var(--surface));
+}
+
 .dark-mode .note-step.dragging,
 .dark-mode .range-selected,
 .dark-mode #sideBarList a:hover,
