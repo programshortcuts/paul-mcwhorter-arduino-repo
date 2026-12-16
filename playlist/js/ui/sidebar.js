@@ -18,7 +18,7 @@ import {
     initOutsideExit,
     initKeyExit
 } from "./sidebar-edit-mode.js";
-import { beginLesson, lessonReady, focusLesson } from "../nav/lesson-focus.js";
+import { initialLesson, beginLesson, lessonReady, focusLesson } from "../nav/lesson-focus.js";
 import { initSidebarReorder } from "./sidebar-reorder.js";
 let pages = loadPages();
 let resetReorder;
@@ -226,7 +226,7 @@ function initSidebarClickHandler() {
     sideBarList.addEventListener("focusout", () => sequence = null);
     document.addEventListener("pointerdown", () => sequence = null);
 
-    loadPage(pages[default_sidebar_index]);
+    loadPage(initialLesson(pages, pages[default_sidebar_index]));
     sideBarList.addEventListener("click", (e) => {
         const link = e.target.closest("a");
         if (!link) return;
@@ -286,7 +286,7 @@ async function loadPage(page) {
     const version = ++loadVersion;
     mainLandingPage.replaceChildren();
     refreshSteps();
-    beginLesson();
+    beginLesson(page?.id);
     if (!page) {
         lessonReady({ id: null });
         return;

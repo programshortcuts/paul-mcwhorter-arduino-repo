@@ -7,7 +7,100 @@ let stopTracking;
 let pending;
 let ready = true;
 
-export function beginLesson() {
+// Keep each playlist tab independent, including when two tabs show the same URL.
+const sessionKey = 'arduino:resume:' + location.pathname;
+let activeId;
+let startup;
+
+export function initialLesson(pages, fallback) {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+        const page = pages.find(item => item.id === saved?.pageId);
+        if (page) {
+            startup = saved;
+            if (Array.isArray(saved.position?.path)) positions.set(page.id, saved.position);
+            return page;
+        }
+    } catch {
+        // Storage may be unavailable in a private browser.
+    }
+    return fallback;
+}
+
+function rememberPosition(id, root, element) {
+    const step = element.closest('.note-step');
+    const path = [];
+    for (let node = element; node !== (step || root); node = node.parentElement) {
+        path.unshift([...node.parentElement.children].indexOf(node));
+    }
+    positions.set(id, {
+        step: step ? [...root.querySelectorAll('.note-step')].indexOf(step) : -1,
+        path,
+        tag: element.localName
+    });
+}
+
+function saveSession() {
+    if (activeId == null) return;
+    // A keyboard move can change the path without firing another focus event.
+    const target = document.activeElement;
+    const editor = landing.querySelector('.note-editor')?.contentDocument;
+    const root = editor?.querySelector('.lesson-page') || landing;
+    const focused = root.ownerDocument.activeElement;
+    if (root.contains(focused) && !focused.matches('iframe')) {
+        rememberPosition(activeId, root, focused);
+    } else if (lastElement && root.contains(lastElement)) {
+        rememberPosition(activeId, root, lastElement);
+    }
+    const link = target.closest('#sideBarList li')?.querySelector(':scope > a');
+    const state = {
+        pageId: activeId,
+        position: positions.get(activeId),
+        inLesson: landing.contains(target),
+        sidebarId: link?.dataset.pageId,
+        toggle: target.matches('.submenu-toggle'),
+        control: target.id,
+        nav: target.dataset.navTarget,
+        guide: target.matches('.shortcut-guide > summary')
+    };
+    try {
+        sessionStorage.setItem(sessionKey, JSON.stringify(state));
+    } catch {
+        // Navigation still works without session storage.
+    }
+}
+
+window.addEventListener('pagehide', saveSession);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveSession();
+});
+
+function restoreSession(saved) {
+    if (document.activeElement !== landing && document.activeElement !== document.body) return;
+    if (saved.inLesson) {
+        const target = restore?.();
+        if (target && !target.matches('summary')) {
+            const details = target.closest('details');
+            if (details) details.open = true;
+        }
+        focusLesson(positions.has(saved.pageId));
+        return;
+    }
+    let target;
+    if (saved.sidebarId) {
+        const link = [...document.querySelectorAll('#sideBarList a')]
+            .find(item => item.dataset.pageId === saved.sidebarId);
+        target = saved.toggle ? link?.parentElement.querySelector('.submenu-toggle') : link;
+    } else if (saved.control) target = document.getElementById(saved.control);
+    else if (saved.guide) target = document.querySelector('.shortcut-guide > summary');
+    else if (saved.nav) target = [...document.querySelectorAll('[data-nav-target]')]
+        .find(item => item.dataset.navTarget === saved.nav);
+    target?.focus();
+}
+
+export function beginLesson(id) {
+    if (activeId != null) startup = null;
+    activeId = id;
     stopTracking?.();
     lastElement = null;
     lastStep = null;
@@ -22,16 +115,7 @@ export function lessonReady(page, root = landing) {
     function remember(event) {
         lastElement = event.target;
         lastStep = lastElement.closest('.note-step');
-        // Keep the live element until the page is rebuilt, then locate it within its step.
-        const path = [];
-        for (let node = lastElement; node !== (lastStep || root); node = node.parentElement) {
-            path.unshift([...node.parentElement.children].indexOf(node));
-        }
-        positions.set(page.id, {
-            step: lastStep ? [...root.querySelectorAll('.note-step')].indexOf(lastStep) : -1,
-            path,
-            tag: lastElement.localName
-        });
+        rememberPosition(page.id, root, lastElement);
     }
 
     // File previews may finish loading after the iframe's load event.
@@ -47,7 +131,10 @@ export function lessonReady(page, root = landing) {
     stopTracking = () => root.removeEventListener('focusin', remember);
     restore = restoredElement;
     ready = true;
+    const session = startup;
+    startup = null;
     if (pending && document.activeElement === pending.origin) focusLesson(pending.resume, pending.fromMainKey);
+    else if (session) restoreSession(session);
     pending = null;
 }
 

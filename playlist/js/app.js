@@ -11,14 +11,10 @@ function initApp() {
     landing.addEventListener('focus', () => {
         landing.querySelector('.note-editor')?.contentDocument?.querySelector('.lesson-page')?.focus();
     });
+    // Set the default before a synchronous lesson can restore its own focus.
+    pageWrapper.querySelector('[data-autoload]')?.focus({ preventScroll: true });
     initSidebar();
     initGloablListeners()
-    const allEls_TEMPORARY = pageWrapper.querySelectorAll('*')
-    allEls_TEMPORARY.forEach(el => {
-        if (el.hasAttribute('data-autoload')){
-            el.focus({ preventScroll: true })
-        }
-    })
 }
 
 function initGloablListeners(){
