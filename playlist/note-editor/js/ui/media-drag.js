@@ -1,0 +1,249 @@
+NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer) {
+    let drag;
+    let suppressClick = false;
+
+    function place(parent, el, index, side, stacked = false, gapLines = 0, beside = false) {
+        const siblings = [...parent.children].filter(node => node !== el);
+        const anchor = siblings[index] || null;
+        if (el.nextElementSibling !== anchor) {
+            if (parent.moveBefore) parent.moveBefore(el, anchor);
+            else parent.insertBefore(el, anchor);
+        }
+        if (side) el.dataset.float = side;
+        else delete el.dataset.float;
+        el.toggleAttribute('data-stacked', stacked);
+        el.toggleAttribute('data-beside', beside);
+        if (gapLines) el.style.setProperty('--gap-lines', gapLines);
+        else el.style.removeProperty('--gap-lines');
+    }
+
+    function alignMedia(target, side) {
+        if (side) target.node.dataset.float = side;
+        else delete target.node.dataset.float;
+    }
+
+    function moveText(event, y) {
+        const { parent, el, targets, changed, boundary } = drag;
+        if (boundary) boundary.node.removeAttribute('data-stacked');
+        drag.boundary = null;
+        if (changed) alignMedia(changed, changed.side);
+        drag.changed = null;
+        const x = event.clientX;
+        const target = targets.filter(t => t.stage?.width && y >= t.top - 12 &&
+            y <= t.top + t.height + 48).sort((a, b) => {
+                const distance = t => Math.max(t.stage.left - x, x - t.stage.right, 0) +
+                    Math.max(t.top - y, y - t.top - t.height, 0) * 4;
+                return distance(a) - distance(b);
+            })[0];
+        if (!target) {
+            const index = targets.findIndex(t => y < t.top + t.height / 2);
+            place(parent, el, index < 0 ? targets.length : index, '', index < 0 && targets.some(t => t.side));
+            return;
+        }
+        const index = targets.indexOf(target);
+        const box = target.stage;
+        const over = x >= box.left && x <= box.right;
+        if (y < target.top || (over && y < target.top + box.height * 0.2)) {
+            return place(parent, el, index, '');
+        }
+
+        // Keep the paragraphs already beside the media ahead of a drop below it.
+        const below = y >= target.top + target.height || (over && y >= target.stackStart);
+        let insertion = index + 1;
+        while (insertion < targets.length) {
+            const next = targets[insertion];
+            if (!next.node.matches(':is(.note-text, .code-container):not([data-stacked])') ||
+                next.top >= target.top + target.height ||
+                (!below && (over || y < next.top + next.height / 2))) break;
+            insertion++;
+        }
+        if (below) return place(parent, el, insertion, '', true);
+
+        const side = x < box.left + box.width / 2 ? 'right' : 'left';
+        if (side !== target.side) {
+            drag.changed = target;
+            alignMedia(target, side);
+        }
+        place(parent, el, insertion, '');
+        // A float also pulls later paragraphs up. Preserve the first paragraph
+        // that started below this media, even when the dragged block used to clear it.
+        const following = targets[insertion];
+        if (following?.node.matches(':is(.note-text, .code-container):not([data-stacked])') &&
+            following.top >= target.top + target.height) {
+            following.node.setAttribute('data-stacked', '');
+            drag.boundary = following;
+        }
+        if (over || !target.side) return;
+
+        // Measure the natural first line after reordering, without the old gap.
+        // Snap the pointer to whole lines, stopping at the last one that fits.
+        const first = el.firstElementChild.getBoundingClientRect().top - parent.getBoundingClientRect().top;
+        const line = target.lineHeight;
+        const available = Math.floor((target.mediaBottom - first) / line);
+        const gap = Math.min(available - 1, Math.floor((y - first) / line));
+        if (gap > 0) el.style.setProperty('--gap-lines', gap);
+    }
+
+    container.addEventListener('dragstart', event => {
+        if (event.target.closest('.media-stage')) event.preventDefault();
+    });
+    container.addEventListener('pointerdown', event => {
+        suppressClick = false;
+        if (drag || !event.isPrimary || event.button !== 0) return;
+        const media = event.target.closest('.media-stage img, .media-stage video');
+        const text = event.target.closest('.note-text, .code-container');
+        if (!media && !text) return;
+        if (text && (event.shiftKey || event.target.isContentEditable || event.target.closest('a'))) return;
+        // Leave the native video controls available for scrubbing and volume.
+        if (media?.matches('video') && (media.closest('.enlarge') ||
+            event.clientY > media.getBoundingClientRect().bottom - 44)) return;
+        const el = text || media.closest('.media-block');
+        const parent = el.parentElement;
+        const article = el.closest('.note-step');
+        drag = {
+            el, text, parent, article, id: event.pointerId, x: event.clientX, y: event.clientY,
+            duplicate: event.altKey, paragraph: event.target.closest('.note-text > p'),
+            from: Number(el.dataset.block), side: el.dataset.float || '',
+            stacked: el.hasAttribute('data-stacked'),
+            beside: el.hasAttribute('data-beside'),
+            gapLines: Number(el.style.getPropertyValue('--gap-lines')),
+            blocks: storage.notes[article.dataset.note].blocks
+        };
+    });
+
+    document.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const { parent } = drag;
+        let el = drag.el;
+        if (!drag.active) {
+            if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 11) return;
+            zoom.collapse();
+            if (drag.text) window.getSelection().removeAllRanges();
+            drag.active = true;
+            suppressClick = true;
+            container.setPointerCapture(event.pointerId);
+            const bounds = parent.getBoundingClientRect();
+            parent.style.minHeight = bounds.height + 'px';
+            const lineHeight = drag.text && parseFloat(getComputedStyle(el).lineHeight);
+            // Freeze insertion thresholds so wrapping cannot move the target under the pointer.
+            drag.targets = [...parent.children].filter(node => drag.duplicate || node !== el).map(node => {
+                const rect = node.getBoundingClientRect();
+                const stage = node.querySelector('.media-stage')?.getBoundingClientRect();
+                return { top: rect.top - bounds.top, height: rect.height, middle: rect.left + rect.width / 2,
+                    stackStart: stage && stage.top - bounds.top + stage.height * 0.7,
+                    mediaBottom: stage && stage.bottom - bounds.top, lineHeight,
+                    stage, node, item: drag.blocks[node.dataset.block], side: node.dataset.float || '',
+                    media: node.matches('.media-block') };
+            });
+            if (drag.duplicate) {
+                const copy = renderer.duplicateBlock(el, drag.blocks[drag.from], drag.paragraph);
+                drag.copy = copy.block;
+                drag.el = el = copy.el;
+            }
+            el.classList.add('is-moving');
+        }
+        const bounds = parent.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width;
+        const y = event.clientY - bounds.top;
+        if (drag.text) return moveText(event, y);
+        const side = x < 0.37 ? 'left' : x > 0.63 ? 'right' : '';
+        // Match the visible media, not the full row or a paragraph behind a float.
+        const below = drag.targets.findLastIndex(target => {
+            const { stage, top, height } = target;
+            if (!stage?.width || event.clientX < stage.left || event.clientX > stage.right) return false;
+            return y >= target.stackStart && y <= top + height + 100;
+        });
+        if (below >= 0) {
+            place(parent, el, below + 1, drag.targets[below].side, true);
+            return;
+        }
+        const index = drag.targets.findIndex(target => {
+            if (y < target.top) return true;
+            if (y >= target.top + target.height) return false;
+            if (target.media) return event.clientX < target.middle;
+            return !!side || y < target.top + target.height / 2;
+        });
+        place(parent, el, index < 0 ? drag.targets.length : index, side);
+    });
+
+    function finish(cancel) {
+        if (!drag) return;
+        const { active, id, parent, el, from, side, stacked, beside, gapLines, blocks, changed, boundary, copy } = drag;
+        drag = null;
+        if (!active) return;
+        if (container.hasPointerCapture(id)) container.releasePointerCapture(id);
+        parent.style.minHeight = '';
+        el.classList.remove('is-moving');
+        const to = [...parent.children].indexOf(el);
+        const nextSide = el.dataset.float || '';
+        const nextStacked = el.hasAttribute('data-stacked');
+        const nextGap = Number(el.style.getPropertyValue('--gap-lines'));
+        if (boundary) boundary.node.removeAttribute('data-stacked');
+        if (cancel) {
+            if (changed) alignMedia(changed, changed.side);
+            if (copy) return el.remove();
+            return place(parent, el, from, side, stacked, gapLines, beside);
+        }
+        if (!copy && !changed && !beside && from === to && side === nextSide && stacked === nextStacked && gapLines === nextGap) return;
+        const newFloat = changed?.node.dataset.float;
+        const item = copy || blocks[from];
+        function apply(forward) {
+            if (boundary) {
+                boundary.node.toggleAttribute('data-stacked', forward);
+                if (forward) boundary.item.stacked = true;
+                else delete boundary.item.stacked;
+            }
+            if (changed) {
+                const value = forward ? newFloat : changed.side;
+                alignMedia(changed, value);
+                if (value) changed.item.float = value;
+                else delete changed.item.float;
+            }
+            const index = forward ? to : from;
+            const align = forward ? nextSide : side;
+            if (!copy || !forward) blocks.splice(blocks.indexOf(item), 1);
+            if (copy && !forward) {
+                el.querySelector('video')?.pause();
+                el.remove();
+                return;
+            }
+            if (copy && !el.isConnected) parent.append(el);
+            blocks.splice(index, 0, item);
+            if (align) item.float = align;
+            else delete item.float;
+            const stack = forward ? nextStacked : stacked;
+            if (stack) item.stacked = true;
+            else delete item.stacked;
+            const gap = forward ? nextGap : gapLines;
+            if (gap) item.gapLines = gap;
+            else delete item.gapLines;
+            if (!forward && beside) item.beside = true;
+            else delete item.beside;
+            place(parent, el, index, align, stack, gap, item.beside);
+        }
+        apply(true);
+        history.record(apply);
+    }
+
+    document.addEventListener('pointerup', event => {
+        if (event.pointerId !== drag?.id) return;
+        const rect = drag.article.getBoundingClientRect();
+        finish(event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom);
+    });
+    document.addEventListener('pointercancel', event => {
+        if (event.pointerId === drag?.id) finish(true);
+    });
+    window.addEventListener('blur', () => finish(true));
+    document.addEventListener('keydown', event => {
+        if (!drag?.active) return;
+        if (event.key === 'Escape') finish(true);
+        event.preventDefault();
+    }, true);
+    container.addEventListener('click', event => {
+        if (!suppressClick || !event.detail) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+};

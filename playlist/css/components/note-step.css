@@ -1,0 +1,70 @@
+.note-step {
+    position: relative;
+    counter-reset: note-line;
+    --line-gutter: 2.25rem;
+    padding-left: max(2%, var(--line-gutter));
+}
+
+.note-step h4 {
+    margin-bottom: 10px;
+}
+
+/* Keep the first text or code block even when media comes before it. */
+.note-step.is-compact > .add-menu,
+.note-step.is-compact > .note-blocks > :not(.note-text, .code-container),
+.note-step.is-compact > .note-blocks > :is(.note-text, .code-container) ~ * {
+    display: none;
+}
+
+.note-step.is-compact > .note-blocks > :is(.note-text, .code-container) {
+    margin-block: 0;
+}
+
+.note-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.note-text {
+    line-height: 1.5;
+}
+
+/* Keep numbers outside editable text and out of the tab order. */
+.note-step :is(.note-text > p, pre.copy-code) {
+    counter-increment: note-line;
+}
+
+.note-step [data-field]::before {
+    position: absolute;
+    left: 0;
+    content: counter(note-line) / "";
+    color: #758599;
+    font: 400 .75rem/1.8 ui-monospace, monospace;
+    text-align: right;
+    pointer-events: none;
+    user-select: none;
+}
+
+.note-step [data-field]:focus::before {
+    color: #265db2;
+    font-weight: bold;
+}
+
+/* Match the static playlist's headings, spacing and focus color. */
+.static-lesson .lesson-page { border: 0; }
+.static-lesson .lesson-page > h2 {
+    margin: 0;
+    font-size: 1.17em;
+}
+.static-lesson .note-step h4 { margin-bottom: 0; }
+.static-lesson .note-step .note-text {
+    padding: 0;
+    line-height: normal;
+}
+.static-lesson .note-step .code-container { margin-block: 6px; }
+.static-lesson .note-step .note-blocks { row-gap: 0; }
+.static-lesson .note-step [data-field]::before { visibility: hidden; }
+.static-lesson .note-step:focus-within [data-field]::before { visibility: visible; }
+.static-lesson .step-number { margin-right: .3em; }

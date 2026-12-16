@@ -1,0 +1,60 @@
+@import url('base.css');
+@import url('components/note-step-base.css');
+/* utilities */
+@import url('utilities/editor-sizing.css');
+
+/* components */
+@import url('components/note-step.css');
+@import url('components/code.css');
+@import url('components/attachments.css');
+
+/* nav */
+@import url('nav/add-menu.css');
+
+/* ui */
+@import url('ui/media-drag.css');
+@import url('ui/delete-controls.css');
+@import url('ui/editable.css');
+@import url('ui/controls.css');
+@import url('ui/editor-toggle-img-sizes.css');
+@import url('ui/media-editor.css');
+@import url('ui/dark-mode.css');
+
+body {
+    container-type: inline-size;
+    color: black;
+}
+
+.main-landing-page {
+    background: white;
+    padding-bottom: 16px;
+}
+
+
+h2 {
+    margin: 1%;
+}
+
+.lesson-page:focus {
+    background-color: #e3ebf2;
+    border: 4px solid blue;
+}
+
+.lesson-page:focus .note-step {
+    background-color: white;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.note-step.dragging {
+    background-color: #e3ebf2;
+    outline: 2px dashed blue;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .step-img img, .step-vid video {
+        transition: none;
+    }
+}

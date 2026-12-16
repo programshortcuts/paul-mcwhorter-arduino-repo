@@ -1,0 +1,70 @@
+:root.dark-mode {
+    color-scheme: dark;
+    --focus-background: #294564;
+    --surface: #201d1d;
+    --line: #6a737f;
+    --accent: #a9d4ff;
+    background: var(--surface);
+    color: whitesmoke;
+}
+
+.dark-mode body,
+.dark-mode .main-landing-page,
+.dark-mode .side-bar,
+.dark-mode .shortcut-guide,
+.dark-mode #sideBarBtn,
+.dark-mode .lesson-page:focus .note-step {
+    background: var(--surface);
+    color: whitesmoke;
+    border-color: var(--line);
+}
+
+.dark-mode a,
+.dark-mode .side-bar h2,
+.dark-mode .shortcut-columns h3,
+.dark-mode #sideBarList a,
+.dark-mode #sideBarList .submenu-toggle {
+    color: var(--accent);
+}
+
+.dark-mode .shortcut-columns kbd {
+    background: #302d2d;
+    border-color: var(--line);
+}
+
+.dark-mode .note-step {
+    border-color: #7095c5;
+}
+
+.dark-mode .lesson-page:focus,
+.dark-mode .note-step.dragging,
+.dark-mode .range-selected,
+.dark-mode #sideBarList a:hover,
+.dark-mode #sideBarBtn:is(:hover, :focus-visible) {
+    background: var(--focus-background);
+}
+
+.dark-mode :focus-visible,
+.dark-mode .side-bar :focus-visible,
+.dark-mode #playlistNav:focus-visible {
+    outline-color: var(--accent);
+}
+
+.dark-mode [contenteditable="plaintext-only"]:focus,
+.dark-mode #sideBarList .rename-page {
+    background: #493b22;
+    color: #fff2ce;
+}
+
+.dark-mode .note-step [data-field]::before,
+.dark-mode [contenteditable]:empty::after {
+    color: #b6c5d7;
+}
+
+.dark-mode .delete-page-btn,
+.dark-mode #editSideBarBtn[aria-pressed=true],
+.dark-mode #delete-page button[value=delete],
+.dark-mode #confirm-delete button[value=delete],
+.dark-mode .media-error {
+    color: #ff9999;
+}

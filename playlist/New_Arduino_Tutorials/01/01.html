@@ -1,0 +1,168 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nonpaul-mcwhorter-arduino</title>
+    <script src="../../js/ui/dark-mode.js"></script>
+    <link rel="stylesheet" href="../../css/main.css">
+    
+    <script type="module" src="../../js/app.js" defer></script>
+    <meta http-equiv="Content-Security-Policy" content="
+            default-src 'self';
+            script-src 'self' 'unsafe-inline' ;
+            style-src  'self' https://cdn.jsdelivr.net;
+            font-src 'self' https://unpkg.com data:;
+            img-src 'self' data:;
+            frame-src 'self' https://www.youtube.com;
+            object-src 'none';
+            base-uri 'none';
+              form-action 'self';
+        ">
+</head>
+<body>
+    <div class="page-wrapper dark-mode">
+        <header class="page-header">
+            <div class="back-links">
+                <a  rel="noopener noreferrer"
+                 data-nav-target="homepageLink" href="https://programshortcuts.github.io/tyler-tomani-2026/">homepage</a>
+            </div>
+            <h1>paul-mcwhorter-arduino</h1>
+            <details class="shortcut-guide">
+                <summary>Keyboard shortcuts</summary>
+                <div class="shortcut-columns">
+                    <section>
+                        <h3>Playlist and sidebar</h3>
+                        <p>Press <kbd>N</kbd> to focus the playlist heading, then <kbd>Enter</kbd> to toggle the sidebar. You can also click or tap the heading, menu button or empty sidebar space. Use the menu button to reopen it. With the button focused, press <kbd>Enter</kbd> or <kbd>Space</kbd> to toggle.</p>
+                        <p><kbd>H</kbd> Focus the homepage link. <kbd>S</kbd> From outside the sidebar, focus the current lesson link. Press again to reach the sidebar button. Within the sidebar, move up one parent at a time, then to the button and back to the starting link. From either <kbd>+</kbd> or <kbd>−</kbd>, <kbd>S</kbd> goes directly to that link. <kbd>T</kbd> Focus the tutorial link. From outside the lesson, press <kbd>M</kbd> to return to the last focused element. With no previous focus, go to the first step or Add note-step on an empty page.</p>
+                        <p>Each <kbd>Enter</kbd> loads the lesson. On a parent link, the first press toggles the dropdown, the second leaves it open and the third focuses the lesson. On a link without a dropdown, the second press focuses the lesson.</p>
+                        <p><kbd>↓</kbd> / <kbd>↑</kbd> Cycle through the sidebar button, page links, <kbd>+</kbd> and <kbd>−</kbd> in either direction.</p>
+                        <p>In the sidebar, <kbd>F</kbd> / <kbd>E</kbd> focus the next or previous page. <kbd>P</kbd> focuses Add page. Press <kbd>Enter</kbd> to add a top-level page.</p>
+                        <p>Focus a link and press <kbd>Shift + =</kbd> to type a new subpage name below it. This closes sidebar edit mode first. Repeat on any subpage to nest another level.</p>
+                        <p><kbd>Space</kbd> or the triangle opens or closes a submenu. <kbd>→</kbd> enters it. <kbd>←</kbd> closes it or moves to the parent.</p>
+                        <p>Press <kbd>-</kbd> to toggle sidebar edit mode without moving focus, or tap the − button. Drag a link to reorder it. <kbd>⌘ + Shift + ↑</kbd> / <kbd>↓</kbd> selects the focused link, then extends or shrinks the selection within that list. This also works outside edit mode.</p>
+                        <p>On a sidebar link, <kbd>⌘ + Enter</kbd> exits edit mode and keeps focus on that link. Press <kbd>Shift + Enter</kbd> to rename a link in place. <kbd>Enter</kbd> or <kbd>Shift + Enter</kbd> saves. <kbd>Esc</kbd> cancels.</p>
+                        <p>In edit mode, drag the selection or press <kbd>Shift + ↑</kbd> / <kbd>↓</kbd> to move one link or a group. <kbd>Esc</kbd> or tapping <kbd>⌘ + Shift</kbd> clears the selection.</p>
+                        <p>With sidebar focus, <kbd>⌘ + Z</kbd> undoes adding, renaming, deleting or moving pages. <kbd>⌘ + Shift + Z</kbd> redoes it.</p>
+                        <p><kbd>⌘ + Shift + K</kbd> Toggle dark mode. <kbd>K</kbd> Focus this guide. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to open or close it. <kbd>Esc</kbd> closes it.</p>
+                        <p><kbd>1–9</kbd> Focus a link by position in the current list. <kbd>Esc</kbd> Exit sidebar edit mode or cancel a prompt.</p>
+                        <p>On a sidebar link, <kbd>Delete</kbd> or <kbd>Backspace</kbd> asks you to confirm deletion of the focused link or selection, including all nested subpages. <kbd>Esc</kbd> cancels.</p>
+                    </section>
+                    <section>
+                        <h3>Lesson navigation</h3>
+                        <p><kbd>F</kbd> / <kbd>E</kbd> Go forward or back through steps, or through items inside a step. Both wrap around.</p>
+                        <p><kbd>↓</kbd> / <kbd>↑</kbd> With a whole step focused, cycle to the next or previous step. Once an item has focus, use the arrow keys to move within that step. Left and right stay on the same row.</p>
+                        <p><kbd>Enter</kbd> Enter the first step, focus a step’s first item or follow a link.</p>
+                        <p><kbd>M</kbd> Move from an item to its step, then to the main container at the top of the page. Press again to return to the step.</p>
+                        <p><kbd>Shift + M</kbd> Cycle from item to step to page and back to the item.</p>
+                        <p><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd> Focus the next or previous control.</p>
+                        <p><kbd>Esc</kbd> Leave edit mode, dismiss a prompt or move up one level.</p>
+                    </section>
+                    <section>
+                        <h3>Steps and line numbers</h3>
+                        <p><kbd>Shift + Enter</kbd> With the whole step focused, keep only the title and first text or code block visible. Press again to expand.</p>
+                        <p><kbd>A</kbd> Focus <strong>Add note-step</strong> from the page or a whole step. From an item, focus <strong>Add element</strong>. Press <kbd>M</kbd> to return.</p>
+                        <p><kbd>C</kbd> / <kbd>Shift + C</kbd> Cycle forward or backward through code blocks in the current step.</p>
+                        <p>With <strong>Add element</strong> open in the focused step, <kbd>T</kbd> focuses text, <kbd>C</kbd> code, <kbd>I</kbd> img and <kbd>V</kbd> vid. Press <kbd>Enter</kbd> to add. <kbd>T</kbd> switches between text and the tutorial link.</p>
+                        <p><kbd>1–9</kbd> From the page or a whole step, jump to a step by number.</p>
+                        <p><kbd>0–9</kbd> From an item, expand the step and jump to a numbered paragraph or code block. <kbd>0</kbd> also works from the whole step to focus its title.</p>
+                        <p>Deleting the title clears its text. To add it back, focus the step, press <kbd>0</kbd>, then <kbd>Shift + Enter</kbd> and type.</p>
+                        <p>Repeat a digit to advance by ten. At the end, alternate between the last match and the final line. In a 31-line step, <kbd>8</kbd> goes 8 → 18 → 28 → 31 → 28.</p>
+                        <p><kbd>Shift + digit</kbd> Go back by ten, wrapping to the last match.</p>
+                    </section>
+                    <section>
+                        <h3>Edit and duplicate</h3>
+                        <p><kbd>Shift + Enter</kbd> On a title, paragraph or code block, start or finish editing. Double-click also starts editing.</p>
+                        <p><kbd>Enter</kbd> While typing, insert a line break or start a new paragraph at the end of a paragraph.</p>
+                        <p><kbd>Shift + Arrow</kbd> While editing, select text.</p>
+                        <p><kbd>⌘ + C</kbd> Copy selected text or the entire focused code block if nothing is selected.</p>
+                        <p><kbd>⌘ + V</kbd> Paste text while editing or files into a focused step. You can also drop files onto a step.</p>
+                        <p><kbd>Shift + D</kbd> Outside edit mode, duplicate the focused note-step, paragraph, code block or image directly below it. Focus the whole step to copy all its contents.</p>
+                        <p><kbd>⌥ Option</kbd> + drag a paragraph, code block, image or video to place a copy in the same step.</p>
+                    </section>
+                    <section>
+                        <h3>Images and videos</h3>
+                        <p><kbd>I</kbd> / <kbd>Shift + I</kbd> Find the next or previous image or video. Skip steps without media, then cycle within the step.</p>
+                        <p><kbd>Enter</kbd> or click to toggle enlargement. Moving focus away closes the preview and pauses video.</p>
+                        <p><kbd>⌘ + Enter</kbd> Toggle a single preview or cycle forward through several. Videos play automatically.</p>
+                        <p>Enlarged video only. <kbd>←</kbd> / <kbd>→</kbd> Seek 5 seconds. At either end, press again to wrap. <kbd>Shift + ←</kbd> / <kbd>Shift + →</kbd> Pause on the first or last frame. <kbd>↑</kbd> / <kbd>↓</kbd> Adjust volume.</p>
+                        <p><kbd>⌘ + Shift + Enter</kbd> Preview the previous item, wrapping from first to last.</p>
+                        <p><kbd>Shift + Plus</kbd> / <kbd>Shift + Minus</kbd> Grow or shrink proportionally. The size stays when focus moves.</p>
+                        <p><kbd>⌥ + Shift + Plus</kbd> / <kbd>⌥ + Shift + Minus</kbd> Change only the height of an image.</p>
+                        <p><kbd>Esc</kbd> Close the preview. With the preview closed, reset the focused item’s size.</p>
+                    </section>
+                    <section>
+                        <h3>Move and arrange</h3>
+                        <p>Outside edit mode, move the focused block or highlighted group within its step.</p>
+                        <p><kbd>Shift + ↑</kbd> / <kbd>Shift + ↓</kbd> Move one position up or down. Text and code can stop beside an image or video before moving past it.</p>
+                        <p>Directly above a code block, press <kbd>Shift + ←</kbd> or <kbd>Shift + →</kbd> to sit beside it. <kbd>Shift + ↑</kbd> returns the item above the code. <kbd>Shift + ↓</kbd> moves it below.</p>
+                        <p><kbd>Shift + ←</kbd> / <kbd>Shift + →</kbd> Swap neighboring media or switch sides with text or code. With no neighbor, align media to that edge.</p>
+                        <p><strong>Drag media</strong> left or right to wrap text, to the center for a row, or to another item’s bottom edge to stack.</p>
+                        <p><strong>Drag text or code</strong> beside, above or below media. The Copy code button moves with its block. Drag down beside it to add one blank line at a time.</p>
+                        <p><kbd>Shift</kbd> + drag to select text instead of moving it. <kbd>Esc</kbd> cancels a drag.</p>
+                    </section>
+                    <section>
+                        <h3>Select, delete and undo</h3>
+                        <p><kbd>⌘ + Shift + ↑</kbd> / <kbd>⌘ + Shift + ↓</kbd> Select the current item. Keep holding ⌘ + Shift and press ↑ or ↓ to adjust the selection.</p>
+                        <p><kbd>Esc</kbd> or tap <kbd>⌘ + Shift</kbd> alone to clear the selection.</p>
+                        <p><strong>Press and hold</strong> until the red × appears. Drag across items to select more. Tap × to review and confirm deletion.</p>
+                        <p><kbd>Delete</kbd> / <kbd>Backspace</kbd> Confirm deletion of the focused item, group or step. While editing, delete characters normally.</p>
+                        <p><kbd>Shift + Delete</kbd> / <kbd>Shift + Backspace</kbd> Request deletion of the entire item even while editing.</p>
+                        <p>Focus moves to the next item or back to the previous one at the end. <kbd>Tab</kbd> from Undo returns there.</p>
+                        <p><kbd>⌘ + Z</kbd> Undo typing or pasting while editing. Otherwise undo an addition, move or deletion, including a whole group.</p>
+                        <p><kbd>⌘ + Shift + Z</kbd> Redo the last undone change.</p>
+                    </section>
+                </div>
+            </details>
+            <div class="tutorial-dark-mode-container">
+                <a data-nav-target="tutorial-link" rel="noopener noreferrer" target="_blank"
+                    id="tutorialLink" data-timestamp="0"
+                    href="https://www.youtube.com/watch?v=fJWR7dBuc18&list=PLGs0VKk2DiYw-L-RibttcvK-WBZm8WLEP">
+                    <img src="../01/01.jpeg" alt="">
+                    <!-- <img src="../../../images/paul-mcwhorter-yt-banner.jpg" alt=""> -->
+                </a>
+            </div>
+        </header>
+        <nav id="playlistNav" tabindex="0" aria-label="Toggle playlist sidebar" aria-controls="playlist-panel" aria-expanded="true" aria-keyshortcuts="N">
+            <h2>New Arduino tutorials Playlist</h2>
+        </nav>
+        <main class="main-content">
+            <aside class="side-bar">
+                <button type="button" data-nav-target="side-bar-btn" id="sideBarBtn" aria-label="Toggle playlist" aria-expanded="true" aria-controls="playlist-panel">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div id="playlist-panel">
+                    <h2>Playlist</h2>
+                    <ul id="sideBarList">
+                    </ul>
+                    <div class="side-bar-btns-container">
+                        <button  data-nav-target="plus-btn"  id="createSidePage" aria-label="Add page">+</button>
+                        <button data-nav-target="edit-side-bar-btn" id="editSideBarBtn" aria-label="Toggle sidebar editing" aria-pressed="false">-</button>
+                    </div>
+                    <div class="sidebar-history">
+                        <button id="undo-page" hidden>Undo</button>
+                        <button id="redo-page" hidden>Redo</button>
+                    </div>
+                    <dialog id="delete-page" aria-labelledby="page-question">
+                        <form method="dialog">
+                            <p id="page-question"></p>
+                            <button value="cancel" autofocus>Cancel</button>
+                            <button value="delete">Delete</button>
+                        </form>
+                    </dialog>
+                </div>
+            </aside>
+            <div data-autoload tabindex="0" class="main-landing-page">
+                <h3>Inject .side-bar a href html in here within .main-landing-page</h3>
+            </div>
+        </main>
+    </div>
+      
+</body>
+</html>

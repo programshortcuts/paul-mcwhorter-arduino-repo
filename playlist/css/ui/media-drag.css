@@ -1,0 +1,125 @@
+.media-stage :is(img, video) {
+    -webkit-user-drag: none;
+    user-select: none;
+    touch-action: pinch-zoom;
+}
+
+/* Only switch away from the normal flex rows when a float is present. */
+.note-blocks:has(> [data-float]) {
+    display: flow-root;
+}
+.note-blocks > [data-float="left"] {
+    float: left;
+    margin: 0 16px 12px 0;
+}
+.note-blocks > [data-float="right"] {
+    float: right;
+    margin: 0 0 12px 16px;
+}
+[data-float="right"] .media-stage {
+    margin-left: auto;
+}
+.note-blocks:has(> [data-float]) > :not([data-float]) {
+    margin-bottom: 12px;
+}
+.note-blocks:has(> [data-float]) > :not([data-float], .note-text, .code-container) {
+    clear: both;
+}
+.note-blocks:has(> [data-float]) > .media-block:not([data-float]) {
+    display: inline-block;
+    vertical-align: top;
+    margin-right: 1%;
+}
+.note-blocks > [data-stacked][data-float="left"] {
+    clear: left;
+}
+.note-blocks > [data-stacked][data-float="right"] {
+    clear: right;
+}
+.note-blocks:has(> [data-float]) > .media-block[data-stacked]:not([data-float]) {
+    display: block;
+}
+.note-blocks > .media-block[data-stacked]:not([data-float]) {
+    flex-basis: 100%;
+}
+.note-blocks > :is(.note-text, .code-container)[data-stacked] {
+    clear: both;
+}
+/* Adjacent paragraph margins collapse, so include the existing 12px gap. */
+.note-blocks:has(> [data-float]) > :is(.note-text, .code-container) {
+    margin-top: calc(var(--gap-lines, 0) * 1lh);
+}
+.note-blocks:has(> [data-float]) > :is(.note-text, .code-container) + :is(.note-text, .code-container) {
+    margin-top: calc(12px + var(--gap-lines, 0) * 1lh);
+}
+.note-text > p[contenteditable="false"], .copy-code[contenteditable="false"] {
+    cursor: grab;
+    touch-action: pinch-zoom;
+}
+:is(.note-text, .code-container).is-moving, .note-text.is-moving p {
+    user-select: none;
+    cursor: grabbing;
+}
+:is(.note-text, .code-container, .media-block).is-moving {
+    outline: 2px dashed #386c96;
+    outline-offset: 3px;
+    cursor: grabbing;
+    opacity: .8;
+}
+
+/* A keyboard move can clear the previous column without clearing both. */
+.note-blocks:has(> [data-float]) > [data-float="right"] + [data-beside] {
+    clear: left;
+}
+.note-blocks:has(> [data-float]) > [data-float="left"] + [data-beside] {
+    clear: right;
+}
+.note-blocks:has(> [data-float]) > .code-container {
+    display: grid;
+    width: auto;
+    min-width: min(8rem, 100%);
+}
+/* Finish the previous row before a stacked picture and its side text. */
+.note-blocks > .note-text:has(+ [data-float][data-stacked] + [data-beside])::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+/* Pair adjacent blocks without wrapping them or changing their DOM order. */
+.note-step:not(.is-compact) .note-blocks > [data-code-side]:has(+ .code-container),
+.note-step:not(.is-compact) .note-blocks > [data-code-side] + .code-container {
+    flex: 0 0 calc(50% - 6px);
+    width: calc(50% - 6px);
+    max-width: none;
+    min-width: 0;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+.note-step:not(.is-compact) .note-blocks:not(:has(> [data-float])) > [data-code-side="right"]:has(+ .code-container) {
+    /* Margins keep both line counters anchored to the note-step gutter. */
+    margin-left: calc(50% + 6px);
+}
+.note-step:not(.is-compact) .note-blocks:not(:has(> [data-float])) > [data-code-side="right"] + .code-container {
+    margin-left: calc(-100% - 12px);
+    margin-right: calc(50% + 6px);
+}
+
+/* Float layouts use the same two columns, clearing earlier media first. */
+.note-step:not(.is-compact) .note-blocks:has(> [data-float]) > [data-code-side]:has(+ .code-container) {
+    clear: both;
+    float: left;
+}
+.note-step:not(.is-compact) .note-blocks:has(> [data-float]) > [data-code-side="right"]:has(+ .code-container) {
+    float: right;
+}
+.note-step:not(.is-compact) .note-blocks:has(> [data-float]) > [data-code-side] + .code-container {
+    clear: none;
+    float: right;
+}
+.note-step:not(.is-compact) .note-blocks:has(> [data-float]) > [data-code-side="right"] + .code-container {
+    float: left;
+}
+.note-blocks > [data-code-side] + .code-container + * {
+    clear: both;
+}

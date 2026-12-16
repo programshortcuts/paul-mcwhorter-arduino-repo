@@ -1,0 +1,11 @@
+.note-step {
+    width: 92%;
+    padding: 2%;
+    margin: 2%;
+    border: 1px solid blue;
+    font-size: 1.1rem;
+}
+
+.note-step:focus {
+    background-color: var(--focus-background);
+}

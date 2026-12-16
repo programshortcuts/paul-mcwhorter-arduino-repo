@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson notes</title>
+    <script src="../js/ui/dark-mode.js"></script>
+    <link rel="stylesheet" href="../css/editor.css">
+    <script src="js/data/note-storage.js" defer></script>
+    <script src="js/data/file-storage.js" defer></script>
+    <script src="js/ui/toggle-img-sizes.js" defer></script>
+    <script src="js/ui/file-import.js" defer></script>
+    <script src="js/templates/media.js" defer></script>
+    <script src="js/templates/note-step.js" defer></script>
+    <script src="js/ui/text-history.js" defer></script>
+    <script src="js/ui/text-mode.js" defer></script>
+    <script src="js/ui/note-editor.js" defer></script>
+    <script src="js/nav/move-block.js" defer></script>
+    <script src="js/nav/keyboard-nav.js" defer></script>
+    <script src="js/data/history.js" defer></script>
+    <script src="js/ui/delete-controls.js" defer></script>
+    <script src="js/ui/copy-code.js" defer></script>
+    <script src="js/ui/media-drag.js" defer></script>
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <main class="main-content">
+        <section class="main-landing-page lesson-page" tabindex="-1">
+            <h2>Lesson notes</h2>
+            <div class="note-step-containers" id="steps"></div>
+            <button type="button" id="add-note-step">+ Add note-step</button>
+            <p id="save-status" role="status"></p>
+        </section>
+    </main>
+    <template id="note-template">
+        <article class="note-step" tabindex="0">
+            <header><h4><span class="step-number"></span> <span contenteditable="plaintext-only" data-field="title" role="textbox" aria-label="Note-step title" data-placeholder="Note title"></span></h4></header>
+            <div class="note-blocks"></div>
+            <details class="add-menu">
+                <summary>+ Add element</summary>
+                <button type="button" data-add="text">text</button>
+                <button type="button" data-add="code">code</button>
+                <button type="button" data-add="image">img</button>
+                <button type="button" data-add="video" aria-label="Video">vid</button>
+            </details>
+        </article>
+    </template>
+    <button id="remove-item" aria-label="Delete item" hidden>×</button>
+    <div class="history-actions">
+        <button id="undo-change" hidden>Undo</button>
+        <button id="redo-change" hidden>Redo</button>
+    </div>
+    <dialog id="confirm-delete">
+        <form method="dialog">
+            <p id="delete-question"></p>
+            <button value="cancel" autofocus>Cancel</button>
+            <button value="delete">Delete</button>
+        </form>
+    </dialog>
+</body>
+</html>

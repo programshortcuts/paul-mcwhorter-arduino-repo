@@ -1,0 +1,36 @@
+[contenteditable] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[contenteditable]:empty::after {
+    content: attr(data-placeholder);
+    color: #666;
+}
+
+[data-field]:focus, .note-step :is(a, img, video):focus-visible,
+.code-container:has(> .copy-code:focus) {
+    outline: 2px solid var(--accent, #265db2);
+    outline-offset: 2px;
+}
+
+[contenteditable="plaintext-only"]:focus {
+    background: #fffbe3;
+}
+
+[contenteditable="plaintext-only"]:focus,
+.code-container:has(> .copy-code[contenteditable="plaintext-only"]:focus) {
+    outline: 1px dashed var(--accent, #777);
+}
+
+.code-container > .copy-code:focus {
+    outline: none;
+}
+
+[data-field="title"]:empty:not(:focus):not(:hover)::after {
+    visibility: hidden;
+}
+
+span[contenteditable] {
+    display: inline-block;
+}

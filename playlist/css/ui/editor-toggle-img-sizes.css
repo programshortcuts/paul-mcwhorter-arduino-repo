@@ -1,0 +1,53 @@
+.media-stage {
+    position: relative;
+}
+
+.step-img img, .step-vid video {
+    display: block;
+    transform-origin: left center;
+    transition: transform .3s;
+    cursor: zoom-in;
+}
+
+/* Keep the original media element and playback state. */
+
+.media-stage.enlarge {
+    z-index: 2;
+}
+
+.media-stage.enlarge img {
+    transform: translate(var(--shift, 0px), var(--shift-y, 0px)) scale(var(--zoom, 1.5));
+}
+
+.media-stage.enlarge :is(img, video) {
+    box-shadow: 0 3px 14px #0004;
+    cursor: zoom-out;
+}
+.media-stage img:active  ,.media-stage img:focus ,
+.media-stage video:active,.media-stage video:focus {
+    border: 4px lime royalblue;
+    box-shadow: 1px 0 4px 3px  slateblue;
+    outline: none;
+}
+
+/* Keep browser controls at their normal size below the video picture. */
+.media-stage.enlarge:has(video[controls]) {
+    width: var(--slot-width);
+    height: var(--slot-height);
+}
+
+.media-block .media-stage.enlarge > video[controls]:not(:fullscreen) {
+    position: absolute;
+    left: var(--shift);
+    top: calc(var(--shift-y) + var(--slot-height) * (1 - var(--zoom)) / 2);
+    width: calc(var(--slot-width) * var(--zoom));
+    height: calc(var(--slot-height) * var(--zoom) + var(--controls-height));
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center top;
+    background: black;
+    transform: none;
+    transition: none;
+}
+

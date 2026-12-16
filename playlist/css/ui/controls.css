@@ -1,0 +1,8 @@
+button, input {
+    font-size: .9rem;
+    padding: 3px 7px;
+}
+
+button, summary {
+    cursor: pointer;
+}

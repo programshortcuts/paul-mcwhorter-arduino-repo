@@ -1,0 +1,8 @@
+/* layout.css */
+.side-bar {
+    border-right: 1px solid black;
+    border-top: 1px solid black;
+}
+.code-container {
+    border: 1px solid black;
+}

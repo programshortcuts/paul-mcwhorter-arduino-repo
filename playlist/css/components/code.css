@@ -1,0 +1,73 @@
+.code-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "language status copy" "code code code";
+    align-items: center;
+    gap: 5px 6px;
+    min-width: 0;
+    padding: 6px 10px 13px 18px;
+    border: 1px solid #d0d6df;
+    border-radius: 20px;
+    background: #f3f5f8;
+    color: #273342;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.dark-mode .code-container {
+    background: #484848;
+    color: #f5f5f5;
+    border-color: #555;
+}
+
+.code-language, .copy-status {
+    font: 500 .81rem/1.35 system-ui, sans-serif;
+    user-select: none;
+}
+.code-language { grid-area: language; }
+.code-language::before {
+    content: '‹/›';
+    margin-right: 8px;
+    font: 600 .78rem monospace;
+}
+.copy-status { grid-area: status; }
+.code-container > button {
+    grid-area: copy;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+.code-container > button:hover { background: #80808038; }
+.code-container button svg { pointer-events: none; }
+.copy-check, .copied button svg g { display: none; }
+.copied .copy-check { display: block; }
+.copied :is(button, .copy-status) { color: #157145; }
+.dark-mode .copied :is(button, .copy-status) { color: #98efb5; }
+
+.code-container .copy-code {
+    grid-area: code;
+    min-width: 0;
+    margin-right: 8px;
+    font: .87rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    tab-size: 4;
+    color: #624192;
+    border-radius: 4px;
+}
+.copy-code span { font: inherit; }
+.copy-code .syntax-key { color: #825200; }
+.copy-code .syntax-string { color: #0b7046; }
+.copy-code .syntax-comment { color: #536679; }
+.copy-code .syntax-keyword { color: #1559a3; }
+.dark-mode .code-container .copy-code { color: #dec2ff; }
+.dark-mode .copy-code .syntax-key { color: #ffdb72; }
+.dark-mode .copy-code .syntax-string { color: #90e9a9; }
+.dark-mode .copy-code .syntax-comment { color: #c4ced6; }
+.dark-mode .copy-code .syntax-keyword { color: #9cdcff; }

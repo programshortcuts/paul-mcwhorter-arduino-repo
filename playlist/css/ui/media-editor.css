@@ -1,0 +1,22 @@
+.media-editor {
+    margin: 6px 0;
+    font-size: .85rem;
+}
+
+.media-editor label {
+    display: block;
+    margin: 6px 0;
+}
+
+.media-editor input {
+    display: block;
+}
+
+.media-error {
+    color: #a42727;
+    font-size: .85rem;
+}
+
+.media-editor input[type=file] {
+    margin: 8px 0;
+}

@@ -1,0 +1,41 @@
+/* sizing.css */
+.page-header{
+    height: auto;
+    min-height: 10vh;
+    width: 100%;
+}
+.side-bar {
+    height: 100vh;
+}
+.step-img > img,
+.step-vid > video{
+    max-height: 600px;
+    max-width:  600px;
+}
+.main-landing-page:has(> .note-editor) {
+    min-width: 0;
+    flex: 1;
+}
+.note-editor {
+    display: block;
+    position: relative;
+    z-index: 3;
+    margin-left: calc(-1 * var(--preview-overlap, 0px));
+    width: calc(100% + var(--preview-overlap, 0px));
+    height: calc(90dvh - 2rem);
+    border: 0;
+}
+
+.side-bar {
+    flex: 0 0 clamp(8rem, 20vw, 15rem);
+    min-width: 0;
+}
+#sideBarList a { min-width: 0; }
+#delete-page { max-width: min(26rem, 90vw); }
+
+.page-header img {
+    max-height: 10vh;
+    max-width: min(28vw, 300px);
+}
+.shortcut-guide .shortcut-columns { max-height: 55vh; }
+#sideBarList .rename-page { min-width: 0; }

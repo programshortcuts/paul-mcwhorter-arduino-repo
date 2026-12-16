@@ -1,0 +1,54 @@
+.shortcut-guide {
+    margin: 0 2%;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid #bccbd7;
+    color: #273d50;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+.shortcut-guide summary {
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.shortcut-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem 2rem;
+    margin-top: 12px;
+}
+
+.shortcut-columns h3 {
+    font-size: 1rem;
+    color: #294f74;
+}
+
+.shortcut-columns p {
+    margin-top: 7px;
+}
+
+.shortcut-columns kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border: 1px solid #bccbd7;
+    border-radius: 4px;
+    background: #f3f6f9;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.page-header {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.page-header .shortcut-guide[open] {
+    order: 1;
+    flex-basis: 100%;
+    margin-bottom: 10px;
+}
+.shortcut-guide[open] .shortcut-columns {
+    overflow-y: auto;
+}

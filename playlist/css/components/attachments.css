@@ -1,0 +1,17 @@
+.drop-hint {
+    margin-left: 2%;
+    font-size: .9rem;
+}
+
+.attachment {
+    overflow-wrap: anywhere;
+}
+
+.attachment a, .file-status, .preview-error {
+    font-size: .85rem;
+}
+
+/* Keep the download link available if the media preview fails. */
+.attachment:has(.media-stage > :is(img, video):not([hidden])) > a {
+    display: none;
+}

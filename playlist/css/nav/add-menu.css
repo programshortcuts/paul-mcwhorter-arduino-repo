@@ -1,0 +1,16 @@
+.add-menu {
+    margin-top: 16px;
+}
+
+.add-menu button {
+    margin: 8px 4px 0 0;
+}
+
+#add-note-step, #save-status {
+    margin-left: 2%;
+}
+
+#save-status {
+    margin-top: 8px;
+    font-size: .8rem;
+}

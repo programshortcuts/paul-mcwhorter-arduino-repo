@@ -1,0 +1,20 @@
+/* layout.css */
+.page-wrapper {
+    overflow-x: hidden;
+
+    overflow-y: scroll;
+}
+.main-content{
+    display: flex;
+
+}
+.main-landing-page{
+    flex-grow: 1;
+}
+
+.side-bar-btns-container {
+    display: flex;
+}
+.side-bar-btns-container button{
+    flex: 1;
+}

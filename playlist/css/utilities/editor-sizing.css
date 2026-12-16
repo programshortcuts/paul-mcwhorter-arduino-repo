@@ -1,0 +1,85 @@
+.note-step [data-field]::before {
+    width: calc(var(--line-gutter) - .55rem);
+}
+
+.note-text,
+.code-container {
+    width: 100%;
+}
+
+.attachment {
+    max-width: 100%;
+}
+
+[contenteditable] {
+    min-width: 8ch;
+}
+
+.note-text > p, .copy-code {
+    min-height: 1.5em;
+}
+
+.note-blocks > :not(.media-block) {
+    flex-basis: 100%;
+}
+
+.note-blocks > .media-block {
+    /* Leave room for the 12px gap even on narrow screens. */
+    flex: 1 1 min(240px, calc(50% - 6px));
+    min-width: 0;
+    max-width: 100%;
+}
+
+.media-stage {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.step-img img, .step-vid video {
+    max-height: 400px;
+    max-width: min(600px, 100%);
+}
+
+.media-editor input {
+    width: min(500px, 100%);
+}
+
+@container (max-width: 720px) {
+    .step-img img, .step-vid video {
+        max-height: 400px;
+        max-width: min(400px, 100%);
+    }
+}
+#remove-item { width: 44px; height: 44px; }
+
+.note-blocks > .media-block[data-float] {
+    width: fit-content;
+    max-width: min(45%, 600px);
+}
+.note-blocks:where(:has(> [data-float])) > .media-block:not([data-float]) {
+    width: 49%;
+}
+
+.note-blocks > .media-block.is-resizing {
+    flex: 0 0 auto;
+    width: var(--media-width);
+    max-width: 100%;
+    transition: width .3s;
+}
+
+.media-block.is-resizing .media-stage,
+.media-block.is-resizing .media-stage :is(img, video) {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    max-width: 100%;
+}
+
+.media-block.is-resizing .media-stage img {
+    aspect-ratio: var(--image-ratio, auto);
+}
+
+.static-lesson .media-block:not(.is-resizing) .media-stage :is(img, video) {
+    max-height: 600px;
+    max-width: min(600px, 100%);
+}
