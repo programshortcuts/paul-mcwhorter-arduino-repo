@@ -116,12 +116,12 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
     container.addEventListener('pointerdown', event => {
         suppressClick = false;
         if (drag || !event.isPrimary || event.button !== 0) return;
-        const media = event.target.closest('.media-stage img, .media-stage video');
+        const media = NoteSteps.mediaTarget(event.target);
         const text = event.target.closest('.note-text, .code-container');
         if ((!media && !text) || event.target.matches('.note-text')) return;
         if (text && (event.shiftKey || event.target.isContentEditable || event.target.closest('a, button'))) return;
         // Leave the native video controls available for scrubbing and volume.
-        if (media?.matches('video') && (media.closest('.enlarge') ||
+        if (media && event.target === media && media.matches('video') && (media.closest('.enlarge') ||
             event.clientY > media.getBoundingClientRect().bottom - 44)) return;
         const el = text || media.closest('.media-block');
         const parent = el.parentElement;
@@ -174,14 +174,16 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const bounds = parent.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width;
         const y = event.clientY - bounds.top;
-        // The header and upper edge of the first row provide a full-width top drop.
-        if (event.pointerType === 'touch' && !drag.paragraph &&
-            y < Math.min(24, (drag.targets[0]?.height || 0) / 3)) {
+        // A vertical swipe moves through rows even when it starts near an edge.
+        // Use the original row bounds so the preview cannot chase the finger.
+        if (event.pointerType === 'touch' && el.matches('.media-block, .code-container') &&
+            Math.abs(event.clientY - drag.y) >= Math.abs(event.clientX - drag.x)) {
             if (drag.changed) alignMedia(drag.changed, drag.changed.side);
             drag.changed = null;
             drag.boundary?.node.removeAttribute('data-stacked');
             drag.boundary = null;
-            return place(parent, el, 0, '');
+            const index = drag.targets.findIndex(t => y < t.top + t.height / 2);
+            return place(parent, el, index < 0 ? drag.targets.length : index, '', true);
         }
         if (drag.text) return moveText(event, y);
         const side = x < 0.37 ? 'left' : x > 0.63 ? 'right' : '';

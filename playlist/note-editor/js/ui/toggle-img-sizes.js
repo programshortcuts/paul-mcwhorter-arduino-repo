@@ -119,10 +119,14 @@ NoteSteps.createZoom = function (container) {
         block.style.setProperty('--media-width', next + 'px');
     }
 
+    // On touch screens the stage covers the picture above the native controls.
+    NoteSteps.mediaTarget = target => target.closest('.media-stage img, .media-stage video') ||
+        (target.matches('.media-stage') && target.querySelector('video'));
+
     container.addEventListener('click', event => {
-        const media = event.target.closest('.media-stage img, .media-stage video');
+        const media = NoteSteps.mediaTarget(event.target);
         if (!media || event.defaultPrevented) return;
-        if (media.matches('video')) {
+        if (media.matches('video') && event.target === media) {
             const strip = media.closest('.enlarge') ? controlStripHeight : 44;
             if (event.clientY >= media.getBoundingClientRect().bottom - strip) return;
         }

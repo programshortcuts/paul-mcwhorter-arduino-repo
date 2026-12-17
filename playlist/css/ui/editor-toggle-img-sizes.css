@@ -51,3 +51,41 @@
     transition: none;
 }
 
+
+@media (any-pointer: coarse) {
+    /* Keep the native control strip accessible below the touch surface. */
+    .media-stage:not(.enlarge):has(> video:not([hidden]))::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 min(36px, 28%);
+        cursor: zoom-in;
+    }
+    .media-stage:has(> video) {
+        touch-action: pinch-zoom;
+        -webkit-touch-callout: none;
+    }
+}
+
+@container (max-width: 720px) {
+    /* Only reserve a side column when the following text can use it. */
+    .note-blocks > .media-block:not(.is-resizing):not([data-code-side]):not([data-float]:has(+ .note-text:not([data-stacked], [data-code-side]))) {
+        clear: both;
+        float: none;
+        display: block;
+        margin-inline: 0;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+    }
+    .note-step .media-block:not(.is-resizing) .media-stage:not(.enlarge:has(video)),
+    .note-step .media-block:not(.is-resizing) .media-stage > :is(img, video) {
+        width: 100%;
+        max-width: 100%;
+        max-height: none;
+        height: auto;
+    }
+    .note-blocks > .code-container:not([data-code-side] + .code-container) {
+        clear: both;
+        width: 100%;
+    }
+}

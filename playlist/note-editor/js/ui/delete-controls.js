@@ -121,8 +121,8 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         el.classList.add('item-selected');
         if (event.altKey || event.shiftKey || event.target.isContentEditable ||
             event.target.closest('button, input, summary, a, textarea, select')) return;
-        const visual = event.target.closest('[data-field], img, video') || el;
-        if (visual.matches('video') && event.clientY > visual.getBoundingClientRect().bottom - 44) return;
+        const visual = NoteSteps.mediaTarget(event.target) || event.target.closest('[data-field]') || el;
+        if (event.target === visual && visual.matches('video') && event.clientY > visual.getBoundingClientRect().bottom - 44) return;
         start = { id: event.pointerId, x: event.clientX, y: event.clientY };
         timer = setTimeout(() => {
             if (!el.isConnected) return;
