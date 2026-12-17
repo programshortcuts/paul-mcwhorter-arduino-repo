@@ -17,6 +17,11 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         else el.style.removeProperty('--gap-lines');
     }
 
+    function codeSide(el, side) {
+        if (side) el.dataset.codeSide = side;
+        else delete el.dataset.codeSide;
+    }
+
     function alignMedia(target, side) {
         if (side) target.node.dataset.float = side;
         else delete target.node.dataset.float;
@@ -29,6 +34,27 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         if (changed) alignMedia(changed, changed.side);
         drag.changed = null;
         const x = event.clientX;
+        drag.column?.node.classList.remove('drop-column');
+        drag.column = null;
+        if (el.matches('.note-text')) {
+            codeSide(el, null);
+            // Allow drops just outside either edge, including the line-number gutter.
+            const bounds = parent.getBoundingClientRect();
+            const code = targets.find(t => t.code && y >= t.top && y <= t.top + t.height &&
+                (t.paired || (x >= t.left - 36 && x <= t.right + 36)));
+            if (code) {
+                const index = targets.indexOf(code);
+                const column = targets[index - 1];
+                if (column?.node.matches('.note-text[data-code-side]')) {
+                    drag.column = column;
+                    column.node.classList.add('drop-column');
+                    return place(parent, el, index + 1, '');
+                }
+                const middle = code.paired ? bounds.left + bounds.width / 2 : code.middle;
+                codeSide(el, x < middle ? 'left' : 'right');
+                return place(parent, el, index, '');
+            }
+        }
         const target = targets.filter(t => t.stage?.width && y >= t.top - 12 &&
             y <= t.top + t.height + 48).sort((a, b) => {
                 const distance = t => Math.max(t.stage.left - x, x - t.stage.right, 0) +
@@ -92,7 +118,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         if (drag || !event.isPrimary || event.button !== 0) return;
         const media = event.target.closest('.media-stage img, .media-stage video');
         const text = event.target.closest('.note-text, .code-container');
-        if (!media && !text) return;
+        if ((!media && !text) || event.target.matches('.note-text')) return;
         if (text && (event.shiftKey || event.target.isContentEditable || event.target.closest('a'))) return;
         // Leave the native video controls available for scrubbing and volume.
         if (media?.matches('video') && (media.closest('.enlarge') ||
@@ -102,6 +128,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const article = el.closest('.note-step');
         drag = {
             el, text, parent, article, id: event.pointerId, x: event.clientX, y: event.clientY,
+            originalCodeSide: el.dataset.codeSide,
             duplicate: event.altKey, paragraph: event.target.closest('.note-text > p'),
             from: Number(el.dataset.block), side: el.dataset.float || '',
             stacked: el.hasAttribute('data-stacked'),
@@ -132,6 +159,8 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
                 return { top: rect.top - bounds.top, height: rect.height, middle: rect.left + rect.width / 2,
                     stackStart: stage && stage.top - bounds.top + stage.height * 0.7,
                     mediaBottom: stage && stage.bottom - bounds.top, lineHeight,
+                    paired: !!node.previousElementSibling?.dataset.codeSide,
+                    code: node.matches('.code-container'), left: rect.left, right: rect.right,
                     stage, node, item: drag.blocks[node.dataset.block], side: node.dataset.float || '',
                     media: node.matches('.media-block') };
             });
@@ -169,6 +198,10 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
     function finish(cancel) {
         if (!drag) return;
         const { active, id, parent, el, from, side, stacked, beside, gapLines, blocks, changed, boundary, copy } = drag;
+        const column = drag.column;
+        column?.node.classList.remove('drop-column');
+        const originalCodeSide = drag.originalCodeSide;
+        const nextCodeSide = el.dataset.codeSide;
         drag = null;
         if (!active) return;
         if (container.hasPointerCapture(id)) container.releasePointerCapture(id);
@@ -182,9 +215,35 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         if (cancel) {
             if (changed) alignMedia(changed, changed.side);
             if (copy) return el.remove();
+            codeSide(el, originalCodeSide);
             return place(parent, el, from, side, stacked, gapLines, beside);
         }
-        if (!copy && !changed && !beside && from === to && side === nextSide && stacked === nextStacked && gapLines === nextGap) return;
+        if (column) {
+            // Append paragraphs without breaking an existing code/text pair.
+            const rows = [...el.children];
+            const item = blocks[from];
+            function join(forward) {
+                if (forward) {
+                    column.node.append(...rows);
+                    el.remove();
+                    if (!copy) blocks.splice(from, 1);
+                } else {
+                    el.append(...rows);
+                    if (!copy) {
+                        parent.insertBefore(el, parent.children[from] || null);
+                        blocks.splice(from, 0, item);
+                        codeSide(el, originalCodeSide);
+                        place(parent, el, from, side, stacked, gapLines, beside);
+                        history.syncText(el, item);
+                    }
+                }
+                history.syncText(column.node, column.item);
+            }
+            join(true);
+            history.record(join);
+            return;
+        }
+        if (!copy && !changed && !beside && originalCodeSide === nextCodeSide && from === to && side === nextSide && stacked === nextStacked && gapLines === nextGap) return;
         const newFloat = changed?.node.dataset.float;
         const item = copy || blocks[from];
         function apply(forward) {
@@ -209,6 +268,10 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             }
             if (copy && !el.isConnected) parent.append(el);
             blocks.splice(index, 0, item);
+            const codePosition = forward ? nextCodeSide : originalCodeSide;
+            codeSide(el, codePosition);
+            if (codePosition) item.codeSide = codePosition;
+            else delete item.codeSide;
             if (align) item.float = align;
             else delete item.float;
             const stack = forward ? nextStacked : stacked;

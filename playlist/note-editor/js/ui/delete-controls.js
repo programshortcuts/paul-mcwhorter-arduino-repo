@@ -40,8 +40,9 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
     function showCross(node) {
         const rect = node.getBoundingClientRect();
         cross.hidden = false;
-        cross.style.left = Math.max(4, Math.min(rect.left, innerWidth - 48)) + 'px';
-        cross.style.top = Math.max(4, Math.min(rect.bottom - 44, innerHeight - 48)) + 'px';
+        const row = node.closest('.note-step')?.getBoundingClientRect() || rect;
+        cross.style.left = Math.max(4, Math.min(row.right - 48, innerWidth - 48)) + 'px';
+        cross.style.top = Math.max(4, Math.min(rect.top + (rect.height - 44) / 2, innerHeight - 48)) + 'px';
     }
 
     function extend(items, node, pointer) {
@@ -115,7 +116,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         clear();
         suppressClick = false;
         const el = event.target.closest(selector);
-        if (!el || !container.contains(el)) return;
+        if (!el || !container.contains(el) || event.target.matches('.note-text')) return;
         selected = el;
         el.classList.add('item-selected');
         if (event.altKey || event.shiftKey || event.target.isContentEditable ||
