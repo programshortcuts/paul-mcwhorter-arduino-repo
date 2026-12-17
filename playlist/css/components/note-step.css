@@ -9,6 +9,18 @@
     margin-bottom: 10px;
 }
 
+.note-step > header > h4 {
+    display: flex;
+    align-items: flex-start;
+    gap: .3em;
+}
+
+.note-step > header [data-field="title"] {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
 .note-step.is-compact {
     width: calc(var(--step-width) * .75);
 }
@@ -75,4 +87,3 @@
 .static-lesson .note-step .note-blocks { row-gap: 0; }
 .static-lesson .note-step [data-field]::before { visibility: hidden; }
 .static-lesson .note-step:focus-within [data-field]::before { visibility: visible; }
-.static-lesson .step-number { margin-right: .3em; }

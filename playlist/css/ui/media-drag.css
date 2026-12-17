@@ -53,7 +53,12 @@
     margin-top: calc(12px + var(--gap-lines, 0) * 1lh);
 }
 @media (any-pointer: coarse) {
-    .note-text > p[contenteditable="false"] {
+    .code-container:not(:has([contenteditable="plaintext-only"])) {
+        touch-action: pinch-zoom;
+    }
+    .note-text > p[contenteditable="false"],
+    .code-container:not(:has([contenteditable="plaintext-only"])),
+    .code-container .copy-code[contenteditable="false"] {
         -webkit-touch-callout: none;
         -webkit-user-select: none;
         user-select: none;

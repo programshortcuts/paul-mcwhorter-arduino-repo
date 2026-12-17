@@ -143,8 +143,9 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearHold();
             return;
         }
-        // Keep a stationary hold for deletion, but let a finger drag move the text.
-        if (event.pointerType === 'touch' && anchor?.matches('.note-text > p') &&
+        // Let the drag handler take over after a stationary hold on a movable block.
+        if (event.pointerType === 'touch' &&
+            anchor?.closest('.note-text > p, .code-container, .media-stage img, .media-stage video') &&
             Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 11) {
             clear();
             return;

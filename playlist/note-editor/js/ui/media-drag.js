@@ -119,7 +119,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const media = event.target.closest('.media-stage img, .media-stage video');
         const text = event.target.closest('.note-text, .code-container');
         if ((!media && !text) || event.target.matches('.note-text')) return;
-        if (text && (event.shiftKey || event.target.isContentEditable || event.target.closest('a'))) return;
+        if (text && (event.shiftKey || event.target.isContentEditable || event.target.closest('a, button'))) return;
         // Leave the native video controls available for scrubbing and volume.
         if (media?.matches('video') && (media.closest('.enlarge') ||
             event.clientY > media.getBoundingClientRect().bottom - 44)) return;
@@ -174,6 +174,15 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const bounds = parent.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width;
         const y = event.clientY - bounds.top;
+        // The header and upper edge of the first row provide a full-width top drop.
+        if (event.pointerType === 'touch' && !drag.paragraph &&
+            y < Math.min(24, (drag.targets[0]?.height || 0) / 3)) {
+            if (drag.changed) alignMedia(drag.changed, drag.changed.side);
+            drag.changed = null;
+            drag.boundary?.node.removeAttribute('data-stacked');
+            drag.boundary = null;
+            return place(parent, el, 0, '');
+        }
         if (drag.text) return moveText(event, y);
         const side = x < 0.37 ? 'left' : x > 0.63 ? 'right' : '';
         // Match the visible media, not the full row or a paragraph behind a float.
