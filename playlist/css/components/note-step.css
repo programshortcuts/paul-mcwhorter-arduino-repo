@@ -21,10 +21,6 @@
     overflow-wrap: anywhere;
 }
 
-.note-step.is-compact {
-    width: calc(var(--step-width) * .75);
-}
-
 .note-step [data-field="title"][contenteditable="false"] {
     cursor: pointer;
 }

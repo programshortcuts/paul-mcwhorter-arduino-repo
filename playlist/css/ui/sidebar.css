@@ -92,17 +92,22 @@
     background: var(--focus-background);
 }
 .side-bar:has(#playlist-panel[hidden]) {
-    flex: 0 0 0;
-    height: 0;
+    flex: 0 0 clamp(32px, 8vw, 44px);
     padding: 0;
-    border: 0;
+    cursor: pointer;
 }
 #sideBarBtn[aria-expanded="false"] {
-    position: fixed;
-    left: 2%;
-    bottom: 10%;
-    z-index: 10;
-    box-shadow: 0 1px 6px #0003;
+    width: 100%;
+}
+.side-bar {
+    touch-action: pan-y pinch-zoom;
+}
+@media (any-pointer: coarse) {
+    .side-bar:not(:has(.is-editing)) #sideBarList a {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
 }
 
 #sideBarList li {

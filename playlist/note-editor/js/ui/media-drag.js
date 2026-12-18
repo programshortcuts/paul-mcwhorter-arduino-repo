@@ -2,6 +2,11 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
     let drag;
     let suppressClick = false;
 
+    function hideGrip() {
+        clearTimeout(drag.gripTimer);
+        drag.paragraph?.classList.remove('show-grip');
+    }
+
     function place(parent, el, index, side, stacked = false, gapLines = 0, beside = false) {
         const siblings = [...parent.children].filter(node => node !== el);
         const anchor = siblings[index] || null;
@@ -136,6 +141,9 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             gapLines: Number(el.style.getPropertyValue('--gap-lines')),
             blocks: storage.notes[article.dataset.note].blocks
         };
+        if (drag.paragraph) {
+            drag.gripTimer = setTimeout(() => drag.paragraph.classList.add('show-grip'), 250);
+        }
     });
 
     document.addEventListener('pointermove', event => {
@@ -144,6 +152,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         let el = drag.el;
         if (!drag.active) {
             if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 11) return;
+            hideGrip();
             zoom.collapse();
             if (drag.text) window.getSelection().removeAllRanges();
             drag.active = true;
@@ -208,6 +217,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
 
     function finish(cancel) {
         if (!drag) return;
+        hideGrip();
         const { active, id, parent, el, from, side, stacked, beside, gapLines, blocks, changed, boundary, copy } = drag;
         const column = drag.column;
         column?.node.classList.remove('drop-column');

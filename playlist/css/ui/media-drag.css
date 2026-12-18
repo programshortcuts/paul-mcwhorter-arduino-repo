@@ -148,7 +148,9 @@
     pointer-events: auto;
     visibility: visible;
     cursor: grab;
-    padding-left: 12px;
+}
+.note-step:not(.is-compact) .note-text > p.show-grip::before {
+    visibility: visible;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16'%3E%3Cpath stroke='%237a8fa8' stroke-width='3' stroke-linecap='round' stroke-dasharray='0 6' d='M2 2v13M8 2v13'/%3E%3C/svg%3E") 2px center no-repeat;
 }
 

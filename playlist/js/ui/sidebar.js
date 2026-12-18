@@ -54,6 +54,32 @@ function initSidebarToggle() {
         }
     }
 
+    let swipe;
+    let swiped = false;
+    sidebar.addEventListener("pointerdown", event => {
+        swiped = false;
+        swipe = null;
+        if (event.pointerType !== "touch" || !event.isPrimary || isEditMode() ||
+            event.target.closest("input, textarea, select, dialog")) return;
+        swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    sidebar.addEventListener("pointercancel", () => { swipe = null; });
+    sidebar.addEventListener("pointerup", event => {
+        if (event.pointerId !== swipe?.id) return;
+        const dx = event.clientX - swipe.x;
+        const dy = event.clientY - swipe.y;
+        swipe = null;
+        if (Math.abs(dx) < 28 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        swiped = true;
+        if ((dx > 0) === panel.hidden) toggle(button);
+    });
+    // A swipe that starts on a link must not also load its lesson.
+    sidebar.addEventListener("click", event => {
+        if (!swiped || !event.detail) return;
+        swiped = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
     sidebar.addEventListener("click", event => {
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
         const control = event.target.closest("a, button, input, select, textarea, dialog, [contenteditable]");
