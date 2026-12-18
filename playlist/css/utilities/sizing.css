@@ -41,6 +41,20 @@
 #sideBarList .rename-page { min-width: 0; }
 
 @media (max-width: 720px) {
+    .side-bar:has(#playlist-panel:not([hidden])) {
+        flex-basis: clamp(6rem, 24vw, 7.5rem);
+        padding-inline: 5px;
+        font-size: .8125rem;
+    }
+    .side-bar h2 {
+        font-size: .9rem;
+    }
+    #sideBarList a {
+        padding-inline: 2px;
+    }
+    #sideBarList ul li > a {
+        font-size: .9375em;
+    }
     .main-content:has(.note-editor) {
         height: 100dvh;
     }
