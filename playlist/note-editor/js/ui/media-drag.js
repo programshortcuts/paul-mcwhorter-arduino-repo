@@ -32,6 +32,33 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         else delete target.node.dataset.float;
     }
 
+    // Keep the other paragraphs in their column. The temporary block is
+    // committed only at drop time, using the same insertion path as a copy.
+    function liftParagraph(state) {
+        const { el, paragraph, blocks, from } = state;
+        const before = paragraph.nextElementSibling;
+        const source = blocks[from];
+        const part = document.createElement('div');
+        part.className = 'note-text';
+        part.tabIndex = -1;
+        const item = { type: 'text' };
+        state.lift = forward => {
+            if (forward) {
+                part.append(paragraph);
+                history.syncText(part, item);
+            } else {
+                el.insertBefore(paragraph, before);
+                part.remove();
+            }
+            history.syncText(el, source);
+        };
+        state.el = part;
+        state.copy = item;
+        state.originalCodeSide = null;
+        el.after(part);
+        state.lift(true);
+    }
+
     function moveText(event, y) {
         const { parent, el, targets, changed, boundary } = drag;
         if (boundary) boundary.node.removeAttribute('data-stacked');
@@ -42,6 +69,20 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         drag.column?.node.classList.remove('drop-column');
         drag.column = null;
         if (el.matches('.note-text')) {
+            const source = drag.source;
+            if (source && y >= source.top && y <= source.top + source.height &&
+                x >= source.left - 36 && x <= source.right) {
+                drag.column = source;
+                drag.before = source.lines.find(line => y < line.middle)?.node || null;
+                source.node.insertBefore(drag.paragraph, drag.before);
+                el.remove();
+                return;
+            }
+            if (source && !el.isConnected) {
+                el.append(drag.paragraph);
+                parent.append(el);
+            }
+            drag.before = null;
             codeSide(el, null);
             // Allow drops just outside either edge, including the line-number gutter.
             const bounds = parent.getBoundingClientRect();
@@ -50,6 +91,9 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             if (code) {
                 const index = targets.indexOf(code);
                 const column = targets[index - 1];
+                if (source && column === source) {
+                    return place(parent, el, y < source.top ? index - 1 : index + 1, '', true);
+                }
                 if (column?.node.matches('.note-text[data-code-side]')) {
                     drag.column = column;
                     column.node.classList.add('drop-column');
@@ -162,7 +206,8 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             parent.style.minHeight = bounds.height + 'px';
             const lineHeight = drag.text && parseFloat(getComputedStyle(el).lineHeight);
             // Freeze insertion thresholds so wrapping cannot move the target under the pointer.
-            drag.targets = [...parent.children].filter(node => drag.duplicate || node !== el).map(node => {
+            const lift = !drag.duplicate && drag.paragraph && el.childElementCount > 1;
+            drag.targets = [...parent.children].filter(node => lift || drag.duplicate || node !== el).map(node => {
                 const rect = node.getBoundingClientRect();
                 const stage = node.querySelector('.media-stage')?.getBoundingClientRect();
                 return { top: rect.top - bounds.top, height: rect.height, middle: rect.left + rect.width / 2,
@@ -173,10 +218,29 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
                     stage, node, item: drag.blocks[node.dataset.block], side: node.dataset.float || '',
                     media: node.matches('.media-block') };
             });
-            if (drag.duplicate) {
+            if (lift) {
+                drag.source = drag.targets.find(t => t.node === el);
+                drag.source.lines = [...el.children].filter(row => row !== drag.paragraph).map(node => {
+                    const rect = node.getBoundingClientRect();
+                    return { node, middle: rect.top - bounds.top + rect.height / 2 };
+                });
+                liftParagraph(drag);
+                el = drag.el;
+            } else if (drag.duplicate) {
                 const copy = renderer.duplicateBlock(el, drag.blocks[drag.from], drag.paragraph);
                 drag.copy = copy.block;
                 drag.el = el = copy.el;
+            }
+            const partner = el.previousElementSibling;
+            if (!drag.duplicate && el.matches('.code-container') && partner?.dataset.codeSide) {
+                const original = partner.dataset.codeSide;
+                const item = drag.blocks[partner.dataset.block];
+                drag.unpair = forward => {
+                    codeSide(partner, forward ? null : original);
+                    if (forward) delete item.codeSide;
+                    else item.codeSide = original;
+                };
+                codeSide(partner, null);
             }
             el.classList.add('is-moving');
         }
@@ -185,13 +249,17 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const y = event.clientY - bounds.top;
         // A vertical swipe moves through rows even when it starts near an edge.
         // Use the original row bounds so the preview cannot chase the finger.
-        if (event.pointerType === 'touch' && el.matches('.media-block, .code-container') &&
+        if ((event.pointerType === 'touch' || drag.unpair) && el.matches('.media-block, .code-container') &&
             Math.abs(event.clientY - drag.y) >= Math.abs(event.clientX - drag.x)) {
             if (drag.changed) alignMedia(drag.changed, drag.changed.side);
             drag.changed = null;
             drag.boundary?.node.removeAttribute('data-stacked');
             drag.boundary = null;
-            const index = drag.targets.findIndex(t => y < t.top + t.height / 2);
+            // A tall code card can start beside a much shorter paragraph.
+            // An upward pull should still clear that paragraph.
+            const index = drag.targets.findIndex((t, i) =>
+                (drag.unpair && i === drag.from - 1 && event.clientY < drag.y) ||
+                y < t.top + t.height / 2);
             return place(parent, el, index < 0 ? drag.targets.length : index, '', true);
         }
         if (drag.text) return moveText(event, y);
@@ -219,7 +287,8 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         if (!drag) return;
         hideGrip();
         const { active, id, parent, el, from, side, stacked, beside, gapLines, blocks, changed, boundary, copy } = drag;
-        const column = drag.column;
+        const { column, lift, unpair, before, paragraph } = drag;
+        if (lift && !el.isConnected) el.append(paragraph);
         column?.node.classList.remove('drop-column');
         const originalCodeSide = drag.originalCodeSide;
         const nextCodeSide = el.dataset.codeSide;
@@ -235,9 +304,21 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         if (boundary) boundary.node.removeAttribute('data-stacked');
         if (cancel) {
             if (changed) alignMedia(changed, changed.side);
+            if (lift) return lift(false);
+            unpair?.(false);
             if (copy) return el.remove();
             codeSide(el, originalCodeSide);
             return place(parent, el, from, side, stacked, gapLines, beside);
+        }
+        function commit(change) {
+            unpair?.(true);
+            change(true);
+            history.record(forward => {
+                if (forward) lift?.(true);
+                unpair?.(forward);
+                change(forward);
+                if (!forward) lift?.(false);
+            });
         }
         if (column) {
             // Append paragraphs without breaking an existing code/text pair.
@@ -245,7 +326,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             const item = blocks[from];
             function join(forward) {
                 if (forward) {
-                    column.node.append(...rows);
+                    for (const row of rows) column.node.insertBefore(row, before || null);
                     el.remove();
                     if (!copy) blocks.splice(from, 1);
                 } else {
@@ -260,11 +341,10 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
                 }
                 history.syncText(column.node, column.item);
             }
-            join(true);
-            history.record(join);
+            commit(join);
             return;
         }
-        if (!copy && !changed && !beside && originalCodeSide === nextCodeSide && from === to && side === nextSide && stacked === nextStacked && gapLines === nextGap) return;
+        if (!unpair && !copy && !changed && !beside && originalCodeSide === nextCodeSide && from === to && side === nextSide && stacked === nextStacked && gapLines === nextGap) return;
         const newFloat = changed?.node.dataset.float;
         const item = copy || blocks[from];
         function apply(forward) {
@@ -305,8 +385,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
             else delete item.beside;
             place(parent, el, index, align, stack, gap, item.beside);
         }
-        apply(true);
-        history.record(apply);
+        commit(apply);
     }
 
     document.addEventListener('pointerup', event => {
