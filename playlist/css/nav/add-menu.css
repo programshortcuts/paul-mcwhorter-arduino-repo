@@ -27,6 +27,11 @@
     box-shadow: 0 3px 12px #0003;
 }
 .insert-menu button { min-height: 32px; }
+.insert-menu [data-paste] {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+}
 @media (any-pointer: coarse) {
     .note-step, .note-blocks, .note-text {
         -webkit-touch-callout: none;

@@ -58,7 +58,7 @@ NoteSteps.createRenderer = function (container, template, media) {
     }
 
     // Render a fresh node so the copy has its own editing and media controls.
-    function duplicateBlock(source, item, paragraph) {
+    function cloneBlock(item, paragraph) {
         const block = paragraph
             ? { type: 'text', text: paragraph.innerText, paragraphs: [paragraph.innerText] }
             : structuredClone(item);
@@ -66,6 +66,11 @@ NoteSteps.createRenderer = function (container, template, media) {
         delete block.gapLines;
         delete block.stacked;
         delete block.beside;
+        return block;
+    }
+
+    function duplicateBlock(source, item, paragraph) {
+        const block = cloneBlock(item, paragraph);
         const parent = source.parentElement;
         // Reuse the loaded file so a copied attachment can receive focus immediately.
         const el = renderBlock(block, source.closest('.note-step'), parent.children.length, media.attachmentFile(source));
@@ -77,5 +82,5 @@ NoteSteps.createRenderer = function (container, template, media) {
         return { block, el };
     }
 
-    return { renderNote, renderBlock, duplicateBlock };
+    return { renderNote, renderBlock, cloneBlock, duplicateBlock };
 };

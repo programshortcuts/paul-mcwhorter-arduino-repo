@@ -100,6 +100,19 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         save();
     });
     // Keep temporary controls outside .note-blocks so they never enter saved notes.
+    let clipboard;
+    container.addEventListener('copy-note-item', event => {
+        const field = event.target;
+        const source = field.closest('[data-block]');
+        if (field.matches('p, [data-field="title"]')) {
+            clipboard = renderer.cloneBlock(null, field);
+        } else if (source) {
+            const note = notes[source.closest('.note-step').dataset.note];
+            clipboard = renderer.cloneBlock(note.blocks[source.dataset.block]);
+            delete clipboard.float;
+        }
+    });
+
     let insertion;
     function dismissInsertion() {
         insertion?.menu.remove();
@@ -179,6 +192,13 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         const menu = article.querySelector('.add-menu').cloneNode(true);
         menu.classList.add('insert-menu');
         menu.open = true;
+        if (clipboard && !point.origin) {
+            const paste = document.createElement('button');
+            paste.type = 'button';
+            paste.dataset.paste = '';
+            paste.textContent = 'Paste';
+            menu.querySelector('summary').after(paste);
+        }
         article.append(menu);
         menu.style.left = Math.max(4, Math.min(x - bounds.left - 12, bounds.width - menu.offsetWidth - 6)) + 'px';
         menu.style.top = Math.max(0, y - bounds.top - 14) + 'px';
@@ -186,21 +206,24 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
     }
 
     container.addEventListener('click', event => {
-        const button = event.target.closest('[data-add]');
+        const button = event.target.closest('[data-add], [data-paste]');
         if (!button) return;
         const article = button.closest('.note-step');
         const note = notes[Number(article.dataset.note)];
-        const type = button.dataset.add;
-        const block = ['text', 'code'].includes(type) ? { type, text: '' } : { type, url: '', alt: '' };
+        const pasting = button.hasAttribute('data-paste');
+        const type = pasting ? clipboard.type : button.dataset.add;
+        const block = pasting ? structuredClone(clipboard) :
+            ['text', 'code'].includes(type) ? { type, text: '' } : { type, url: '', alt: '' };
         const point = insertion?.menu.contains(button) ? insertion : null;
         dismissInsertion();
         if (point?.column?.isConnected && type === 'text') {
             const row = point.column.firstElementChild.cloneNode(false);
             row.classList.remove('item-selected', 'range-selected', 'show-grip');
+            if (pasting) NoteSteps.readField(row, block.text);
             point.column.insertBefore(row, point.row || null);
             history.syncText(point.column);
             history.added(row);
-            return NoteSteps.editField(row);
+            return pasting ? row.focus() : NoteSteps.editField(row);
         }
         const before = point?.before;
         const index = before?.isConnected ? Number(before.dataset.block) : note.blocks.length;
@@ -240,6 +263,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         }
         article.querySelector('.add-menu').open = false;
         const field = el.querySelector('[data-field]');
+        if (pasting) return (field || el.querySelector('img, video, a, summary') || el).focus();
         if (field) NoteSteps.editField(field);
         else el.querySelector('input').focus();
     });

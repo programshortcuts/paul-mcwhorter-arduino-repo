@@ -1,4 +1,5 @@
 NoteSteps.initDeleteControls = function (container, history, zoom, navigationItems, moveBlock) {
+    const copy = document.querySelector('#copy-item');
     const cross = document.querySelector('#remove-item');
     const dialog = document.querySelector('#confirm-delete');
     const selector = '[data-field="title"], .note-text > p, [data-block], .note-step';
@@ -20,7 +21,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         for (const el of range) el.classList.remove('range-selected');
         range = [];
         anchor = end = null;
-        cross.hidden = true;
+        copy.hidden = cross.hidden = true;
     }
 
     function content(step) {
@@ -42,7 +43,14 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         cross.hidden = false;
         const row = node.closest('.note-step')?.getBoundingClientRect() || rect;
         cross.style.left = Math.max(4, Math.min(row.right - 48, innerWidth - 48)) + 'px';
-        cross.style.top = Math.max(4, Math.min(rect.bottom - 44, innerHeight - 48)) + 'px';
+        const top = Math.max(4, Math.min(rect.bottom - 44, innerHeight - 48));
+        cross.style.top = top + 'px';
+        copy.hidden = range.length !== 1 || node.matches('.note-step');
+        if (!copy.hidden) {
+            const right = Math.min(row.right, innerWidth) - 4;
+            copy.style.left = Math.max(4, right - copy.offsetWidth - (top < 56 ? 52 : 0)) + 'px';
+            copy.style.top = (top < 56 ? top : top - 52) + 'px';
+        }
     }
 
     function extend(items, node, pointer) {
@@ -93,6 +101,10 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         dialog.showModal();
     }
 
+    copy.onclick = () => {
+        range[0]?.dispatchEvent(new CustomEvent('copy-note-item', { bubbles: true }));
+        clear();
+    };
     cross.onclick = () => {
         if (range.length) confirmRemoval(range);
     };
@@ -111,13 +123,34 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         resumeAt.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
 
+    function blankStep(target) {
+        return target.matches('.note-step, .note-blocks, .note-text') &&
+            target.closest('.note-step:not(.is-compact)');
+    }
+
+    function openInsertion(step, x, y) {
+        step.dispatchEvent(new CustomEvent('insert-at-line', {
+            bubbles: true, detail: { x, y }
+        }));
+    }
+
+    container.addEventListener('dblclick', event => {
+        if (event.button !== 0 || event.sourceCapabilities?.firesTouchEvents ||
+            !matchMedia('(any-pointer: fine)').matches) return;
+        const step = blankStep(event.target);
+        if (!step) return;
+        event.preventDefault();
+        clear();
+        window.getSelection().removeAllRanges();
+        openInsertion(step, event.clientX, event.clientY);
+    });
+
     document.addEventListener('pointerdown', event => {
-        if (dialog.open || event.target === cross || !event.isPrimary || event.button !== 0 ||
+        if (dialog.open || event.target === copy || event.target === cross || !event.isPrimary || event.button !== 0 ||
             event.target.closest('.media-stage.enlarge video')) return;
         clear();
         suppressClick = false;
-        const blank = event.target.matches('.note-step, .note-blocks, .note-text') &&
-            event.target.closest('.note-step:not(.is-compact)');
+        const blank = blankStep(event.target);
         const el = blank || event.target.closest(selector);
         if (!el || !container.contains(el)) return;
         selected = el;
@@ -137,11 +170,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             container.classList.add('selecting-items');
             window.getSelection().removeAllRanges();
             extend(start.items, visual, true);
-            if (blank) {
-                blank.dispatchEvent(new CustomEvent('insert-at-line', {
-                    bubbles: true, detail: { x: start.x, y: start.y }
-                }));
-            }
+            if (blank) openInsertion(blank, start.x, start.y);
         }, 550);
     });
 
