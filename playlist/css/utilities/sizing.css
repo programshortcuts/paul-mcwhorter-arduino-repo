@@ -39,3 +39,16 @@
 }
 .shortcut-guide .shortcut-columns { max-height: 55vh; }
 #sideBarList .rename-page { min-width: 0; }
+
+@media (max-width: 720px) {
+    .main-content:has(.note-editor) {
+        height: 100dvh;
+    }
+    .main-content:has(.note-editor) > .side-bar {
+        height: auto;
+        overflow-y: auto;
+    }
+    .main-landing-page > .note-editor {
+        height: 100%;
+    }
+}
