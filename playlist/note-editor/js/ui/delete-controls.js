@@ -42,7 +42,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         cross.hidden = false;
         const row = node.closest('.note-step')?.getBoundingClientRect() || rect;
         cross.style.left = Math.max(4, Math.min(row.right - 48, innerWidth - 48)) + 'px';
-        cross.style.top = Math.max(4, Math.min(rect.top + (rect.height - 44) / 2, innerHeight - 48)) + 'px';
+        cross.style.top = Math.max(4, Math.min(rect.bottom - 44, innerHeight - 48)) + 'px';
     }
 
     function extend(items, node, pointer) {
@@ -116,8 +116,10 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             event.target.closest('.media-stage.enlarge video')) return;
         clear();
         suppressClick = false;
-        const el = event.target.closest(selector);
-        if (!el || !container.contains(el) || event.target.matches('.note-text')) return;
+        const blank = event.target.matches('.note-step, .note-blocks, .note-text') &&
+            event.target.closest('.note-step:not(.is-compact)');
+        const el = blank || event.target.closest(selector);
+        if (!el || !container.contains(el)) return;
         selected = el;
         el.classList.add('item-selected');
         if (event.altKey || event.shiftKey || event.target.isContentEditable ||
@@ -135,6 +137,11 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             container.classList.add('selecting-items');
             window.getSelection().removeAllRanges();
             extend(start.items, visual, true);
+            if (blank) {
+                blank.dispatchEvent(new CustomEvent('insert-at-line', {
+                    bubbles: true, detail: { x: start.x, y: start.y }
+                }));
+            }
         }, 550);
     });
 

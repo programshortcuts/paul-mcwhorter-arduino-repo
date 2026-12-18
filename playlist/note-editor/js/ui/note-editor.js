@@ -99,6 +99,50 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         else note.blocks[Number(field.closest('[data-block]').dataset.block)].text = field.innerText;
         save();
     });
+    // Keep temporary controls outside .note-blocks so they never enter saved notes.
+    let insertion;
+    function dismissInsertion() {
+        insertion?.menu.remove();
+        insertion = null;
+    }
+    document.addEventListener('pointerdown', event => {
+        if (!insertion?.menu.contains(event.target)) dismissInsertion();
+    }, true);
+    if (window.frameElement) {
+        const shell = parent.document;
+        shell.addEventListener('pointerdown', dismissInsertion, true);
+        window.addEventListener('pagehide', () => shell.removeEventListener('pointerdown', dismissInsertion, true));
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') dismissInsertion();
+    });
+    container.addEventListener('insert-at-line', event => {
+        dismissInsertion();
+        const article = event.target;
+        const { x, y } = event.detail;
+        const bounds = article.getBoundingClientRect();
+        const blocks = article.querySelector('.note-blocks');
+        const children = [...blocks.children];
+        const below = node => node.getBoundingClientRect().top > y;
+        const column = children.find(node => {
+            if (!node.matches('.note-text')) return false;
+            const rect = node.getBoundingClientRect();
+            const neighbor = NoteSteps.textNeighbor(node);
+            const bottom = neighbor ? Math.max(rect.bottom, neighbor.getBoundingClientRect().bottom) : rect.bottom;
+            return y >= rect.top && y <= bottom && x >= rect.left && x <= rect.right;
+        });
+        let before = children.find(below);
+        // A new block must never split a side column from its code card.
+        if (before?.previousElementSibling?.dataset.codeSide) before = before.nextElementSibling;
+        const menu = article.querySelector('.add-menu').cloneNode(true);
+        menu.classList.add('insert-menu');
+        menu.open = true;
+        article.append(menu);
+        menu.style.left = Math.max(4, Math.min(x - bounds.left - 12, bounds.width - menu.offsetWidth - 6)) + 'px';
+        menu.style.top = Math.max(0, y - bounds.top - 14) + 'px';
+        insertion = { menu, before, column, row: column && [...column.children].find(below) };
+    });
+
     container.addEventListener('click', event => {
         const button = event.target.closest('[data-add]');
         if (!button) return;
@@ -106,8 +150,21 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         const note = notes[Number(article.dataset.note)];
         const type = button.dataset.add;
         const block = ['text', 'code'].includes(type) ? { type, text: '' } : { type, url: '', alt: '' };
-        note.blocks.push(block);
-        const el = renderBlock(block, article, note.blocks.length - 1);
+        const point = insertion?.menu.contains(button) ? insertion : null;
+        dismissInsertion();
+        if (point?.column?.isConnected && type === 'text') {
+            const row = point.column.firstElementChild.cloneNode(false);
+            row.classList.remove('item-selected', 'range-selected', 'show-grip');
+            point.column.insertBefore(row, point.row || null);
+            history.syncText(point.column);
+            history.added(row);
+            return NoteSteps.editField(row);
+        }
+        const before = point?.before;
+        const index = before?.isConnected ? Number(before.dataset.block) : note.blocks.length;
+        note.blocks.splice(index, 0, block);
+        const el = renderBlock(block, article, index);
+        if (before?.isConnected) before.before(el);
         history.added(el);
         article.querySelector('.add-menu').open = false;
         const field = el.querySelector('[data-field]');

@@ -14,3 +14,28 @@
     margin-top: 8px;
     font-size: .8rem;
 }
+
+.note-step > .insert-menu {
+    position: absolute;
+    z-index: 9;
+    margin: 0;
+    padding: 6px 10px;
+    max-width: calc(100% - 12px);
+    background: var(--surface, white);
+    border: 1px solid var(--line, #758599);
+    border-radius: 8px;
+    box-shadow: 0 3px 12px #0003;
+}
+.insert-menu button { min-height: 32px; }
+@media (any-pointer: coarse) {
+    .note-step, .note-blocks, .note-text {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    .note-step :is([contenteditable="plaintext-only"], input, textarea, a) {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
