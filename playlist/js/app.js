@@ -60,6 +60,7 @@ function initGloablListeners(){
             e.preventDefault();
             if (e.repeat) return;
             guide.open = false;
+            if (document.querySelector('.note-editor')?.resumeLastItem?.(e)) return;
             focusLesson(!e.target.closest('.note-step'), true);
         }
     });

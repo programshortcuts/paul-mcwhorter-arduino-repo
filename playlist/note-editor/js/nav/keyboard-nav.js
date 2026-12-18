@@ -237,6 +237,13 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         if (event.target !== step) lastItem = event.target;
     });
 
+    function resumeLastItem(event) {
+        if (!lastItem || !page.contains(lastStep) || !lastStep.contains(lastItem) || !visible(lastItem)) return false;
+        go(event, lastItem);
+        return document.activeElement === lastItem;
+    }
+    if (window.frameElement) window.frameElement.resumeLastItem = resumeLastItem;
+
     function cycleMain(event, step, steps) {
         event.preventDefault();
         if (event.repeat) return;
@@ -244,13 +251,10 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             go(event, event.target === step ? page : step);
             return;
         }
+        if (resumeLastItem(event)) return;
         if (event.target !== page && !event.shiftKey) return go(event, page);
         const destination = steps.includes(lastStep) ? lastStep : steps[0];
-        if (event.shiftKey && lastItem && destination?.contains(lastItem) && visible(lastItem)) {
-            go(event, lastItem);
-        } else {
-            go(event, destination || document.querySelector('#add-note-step'));
-        }
+        go(event, destination || document.querySelector('#add-note-step'));
     }
 
     function focusNearbyMedia(event, step) {
