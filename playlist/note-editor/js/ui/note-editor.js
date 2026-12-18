@@ -190,6 +190,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         if (!article || origin.closest('.insert-menu')) return;
         event.preventDefault();
         if (event.repeat) return;
+        if (origin === article) return addStep(article);
         article.classList.remove('is-compact');
         article.querySelector('.add-menu').open = false;
         const anchor = origin.closest('.note-text > p, [data-block], header') || origin;
@@ -324,12 +325,16 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         if (field) NoteSteps.editField(field);
         else el.querySelector('input').focus();
     }
-    document.querySelector('#add-note-step').addEventListener('click', () => {
+    function addStep(after) {
+        const index = after ? Number(after.dataset.note) + 1 : notes.length;
         const note = { title: '', blocks: [] };
-        notes.push(note);
-        const article = renderNote(note, notes.length - 1);
+        notes.splice(index, 0, note);
+        const article = renderNote(note, index);
+        if (after) after.after(article);
         history.added(article);
-        article.querySelector('.add-menu').open = true;
+        article.querySelector('.add-menu').open = !after;
         NoteSteps.editField(article.querySelector('[data-field="title"]'));
-    });
+    }
+
+    document.querySelector('#add-note-step').addEventListener('click', () => addStep());
 };
