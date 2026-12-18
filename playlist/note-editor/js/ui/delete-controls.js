@@ -112,7 +112,8 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
     });
 
     document.addEventListener('pointerdown', event => {
-        if (dialog.open || event.target === cross || !event.isPrimary || event.button !== 0) return;
+        if (dialog.open || event.target === cross || !event.isPrimary || event.button !== 0 ||
+            event.target.closest('.media-stage.enlarge video')) return;
         clear();
         suppressClick = false;
         const el = event.target.closest(selector);

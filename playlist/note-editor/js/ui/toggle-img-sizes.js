@@ -1,6 +1,10 @@
 NoteSteps.createZoom = function (container) {
     const frame = window.frameElement;
     const controlStripHeight = 72;
+    let touchPlayer = null;
+    function outsidePlayer(event) {
+        if (event.target.ownerDocument !== document || !touchPlayer?.contains(event.target)) collapse();
+    }
     function clipPreview() {
         const stage = container.querySelector('.media-stage.enlarge');
         if (!stage) return;
@@ -16,6 +20,11 @@ NoteSteps.createZoom = function (container) {
     }
 
     function collapse() {
+        if (touchPlayer) {
+            document.removeEventListener('pointerdown', outsidePlayer, true);
+            if (frame) parent.document.removeEventListener('pointerdown', outsidePlayer, true);
+            touchPlayer = null;
+        }
         window.removeEventListener('scroll', clipPreview);
         frame?.style.removeProperty('clip-path');
         frame?.style.removeProperty('--preview-overlap');
@@ -76,6 +85,11 @@ NoteSteps.createZoom = function (container) {
             stage.style.setProperty('--slot-height', rect.height + 'px');
         }
         applyZoom(stage, zoom, shift, shiftY);
+        if (controls && matchMedia('(any-pointer: coarse)').matches) {
+            touchPlayer = media;
+            document.addEventListener('pointerdown', outsidePlayer, true);
+            if (frame) parent.document.addEventListener('pointerdown', outsidePlayer, true);
+        }
         if (frame && overlap) {
             clipPreview();
             window.addEventListener('scroll', clipPreview);
@@ -126,6 +140,8 @@ NoteSteps.createZoom = function (container) {
     container.addEventListener('click', event => {
         const media = NoteSteps.mediaTarget(event.target);
         if (!media || event.defaultPrevented) return;
+        // Mobile playback and seek controls can cover the entire picture.
+        if (media === touchPlayer) return;
         if (media.matches('video') && event.target === media) {
             const strip = media.closest('.enlarge') ? controlStripHeight : 44;
             if (event.clientY >= media.getBoundingClientRect().bottom - strip) return;
@@ -143,6 +159,7 @@ NoteSteps.createZoom = function (container) {
     });
 
     function collapseOutside(event) {
+        if (touchPlayer) return;
         const stage = container.querySelector('.media-stage.enlarge');
         if (!stage || stage.contains(event.target)) return;
         collapse();
@@ -151,6 +168,7 @@ NoteSteps.createZoom = function (container) {
     document.addEventListener('mousedown', collapseOutside, true);
     document.addEventListener('click', collapseOutside, true);
     document.addEventListener('focusin', collapseOutside, true);
+    window.addEventListener('pagehide', collapse);
 
     return { collapse, toggleMedia, resizeMedia, resetSize };
 };

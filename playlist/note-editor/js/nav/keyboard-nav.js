@@ -413,8 +413,13 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
     });
     // Widening the editor for a preview resizes the iframe, not the browser.
     const viewport = window.frameElement ? parent : window;
-    viewport.addEventListener('resize', zoom.collapse);
-    window.addEventListener('pagehide', () => viewport.removeEventListener('resize', zoom.collapse));
+    function onResize() {
+        // Mobile browser controls can resize the viewport during playback.
+        if (matchMedia('(any-pointer: coarse)').matches && page.querySelector('.media-stage.enlarge video')) return;
+        zoom.collapse();
+    }
+    viewport.addEventListener('resize', onResize);
+    window.addEventListener('pagehide', () => viewport.removeEventListener('resize', onResize));
     if (!window.frameElement && document.activeElement === document.body) page.focus({ preventScroll: true });
     return items;
 };
