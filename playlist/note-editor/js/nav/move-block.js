@@ -125,6 +125,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             changes.push(forward => setLayout(node, item, forward ? next : original));
         }
         if (down) {
+            if (previous === media) update(media, { stacked: true });
             update(first, { stacked: true });
         } else {
             if (!media.dataset.float) {
@@ -207,12 +208,15 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
     // A line entering an occupied column belongs after its existing paragraphs.
     function enterColumn(fields, blocks, key) {
         const source = fields[0].parentElement;
-        if (!source.matches('.note-text') || key === 'ArrowUp' ||
-            !fields.every(row => row.parentElement === source) ||
-            !fields.includes(source.lastElementChild) || NoteSteps.textNeighbor(source)) return;
+        const up = key === 'ArrowUp';
+        if (!source.matches('.note-text') || !fields.every(row => row.parentElement === source) ||
+            !fields.includes(up ? source.firstElementChild : source.lastElementChild) ||
+            NoteSteps.textNeighbor(source)) return;
         const next = source.nextElementSibling;
-        const media = next?.matches('.media-block[data-float]');
-        let column = media ? next.nextElementSibling : next;
+        const media = !up && next?.matches('.media-block[data-float]');
+        const previous = source.previousElementSibling;
+        if (up && !previous?.matches('.code-container')) return;
+        let column = up ? previous.previousElementSibling : media ? next.nextElementSibling : next;
         if (!column?.matches('.note-text')) return;
         if (media) {
             if (NoteSteps.textNeighbor(column) !== next) return;
@@ -222,7 +226,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             }
         } else if (!column.matches('[data-code-side]:has(+ .code-container)')) return;
         const side = media ? (next.dataset.float === 'left' ? 'right' : 'left') : column.dataset.codeSide;
-        if (key !== 'ArrowDown' && (key === 'ArrowRight') !== (side === 'right')) return;
+        if (!up && key !== 'ArrowDown' && (key === 'ArrowRight') !== (side === 'right')) return;
 
         const index = Number(source.dataset.block);
         const original = blocks[index], destination = blocks[column.dataset.block];
@@ -238,7 +242,8 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
                 }
             } else {
                 if (whole) {
-                    next.before(source);
+                    if (up) previous.after(source);
+                    else next.before(source);
                     blocks.splice(index, 0, original);
                 }
                 source.append(...rows);
@@ -280,6 +285,39 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         };
     }
 
+    // Paragraphs share a block, but each one (including an empty line) is a stop.
+    function moveOneLine(fields, blocks, down) {
+        const source = fields[0].parentElement;
+        if (!source.matches('.note-text') || !fields.every(row => row.parentElement === source)) return;
+        const rows = [...source.children];
+        const moving = rows.filter(row => fields.includes(row));
+        const edge = down ? moving.at(-1) : moving[0];
+        const adjacent = down ? edge.nextElementSibling : edge.previousElementSibling;
+        if (!adjacent) return;
+        const original = blocks[source.dataset.block];
+        const before = moving.at(-1).nextElementSibling;
+        return forward => {
+            const anchor = forward ? (down ? adjacent.nextElementSibling : adjacent) : before;
+            for (const row of moving) source.insertBefore(row, anchor);
+            history.syncText(source, original);
+        };
+    }
+
+    // Recover the side when reversing the final move out of a code pair.
+    const previousPair = new WeakMap();
+    function rejoinCode(field, blocks, down) {
+        const node = field.closest('[data-block]');
+        const pair = previousPair.get(node);
+        if (!pair || pair.down === down || node.dataset.codeSide || pair.code.previousElementSibling?.dataset.codeSide ||
+            (down ? node.nextElementSibling : node.previousElementSibling) !== pair.code) return;
+        const move = down ? null : moveVertical(node, blocks, false);
+        const align = positionByCode(node, blocks[node.dataset.block], pair.side);
+        return forward => {
+            move?.(forward);
+            align(forward);
+        };
+    }
+
     // Leave the original column paired with its neighbor. Only the requested
     // paragraphs leave the row, in their original reading order.
     function moveSideParagraphs(fields, blocks, down) {
@@ -293,6 +331,9 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         const moving = rows.filter(row => fields.includes(row));
         const original = blocks[source.dataset.block];
         const code = neighbor.matches('.code-container');
+        const adjacent = down ? source.nextElementSibling : source.previousElementSibling;
+        if (!code && adjacent?.matches('.note-text, .code-container') &&
+            NoteSteps.textNeighbor(adjacent) === neighbor) return;
         const first = code ? source : neighbor;
         const last = code ? neighbor : source;
         const index = down ? Number(last.dataset.block) + 1 : Number(first.dataset.block);
@@ -363,6 +404,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         const parent = fields[0].closest('.note-blocks');
         const blocks = storage.notes[parent.closest('.note-step').dataset.note].blocks;
         const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+        if (vertical && event.repeat) return;
         const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
         const changes = [];
         function apply(change) {
@@ -377,7 +419,9 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             for (const change of ordered) change(redo);
         }
         zoom.collapse();
-        const sideMove = (vertical && returnToColumn(fields, blocks, forward)) ||
+        const sideMove = (vertical && moveOneLine(fields, blocks, forward)) ||
+            (vertical && fields.length === 1 && rejoinCode(field, blocks, forward)) ||
+            (vertical && returnToColumn(fields, blocks, forward)) ||
             enterColumn(fields, blocks, event.key) ||
             (vertical && moveSideParagraphs(fields, blocks, forward));
         if (sideMove) {
@@ -387,10 +431,21 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             return;
         }
-        if (selection && vertical) {
+        if (vertical && (selection || field.matches('p'))) {
             const selected = new Set(fields);
             const texts = new Set(fields.filter(el => el.matches('p')).map(el => el.parentElement));
             for (const text of texts) apply(splitText(text, selected, blocks));
+        }
+        // A neighboring multi-line block also needs a single exposed row.
+        if (vertical && fields.length === 1) {
+            const node = field.closest('[data-block]');
+            const other = forward ? node.nextElementSibling : node.previousElementSibling;
+            if (other?.matches('.note-text:not([data-code-side])') && other.childElementCount > 1 &&
+                !node.matches('.media-block') && !node.dataset.codeSide &&
+                NoteSteps.textNeighbor(node) === NoteSteps.textNeighbor(other)) {
+                const edge = forward ? other.firstElementChild : other.lastElementChild;
+                apply(splitText(other, new Set([edge]), blocks));
+            }
         }
         const splits = changes.length;
         const group = new Set(fields.map(el => el.closest('[data-block]')));
@@ -398,6 +453,9 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         const single = nodes.length === 1 ? nodes[0] : null;
         const aboveCode = single?.nextElementSibling?.matches('.code-container');
         const paired = aboveCode && single.dataset.codeSide;
+        if (vertical && paired) {
+            previousPair.set(single, { code: single.nextElementSibling, side: paired, down: forward });
+        }
         const stop = vertical && !paired && sideStop(nodes, blocks, forward);
         if (aboveCode && !vertical) {
             apply(positionByCode(single, blocks[single.dataset.block], forward ? 'right' : 'left'));
@@ -413,7 +471,17 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
                 if (vertical) {
                     const neighbor = forward ? node.nextElementSibling : node.previousElementSibling;
                     if (group.has(neighbor)) continue;
+                    const leavingMedia = !forward && neighbor?.matches('.media-block[data-float]') &&
+                        NoteSteps.textNeighbor(node) === neighbor;
+                    const next = node.nextElementSibling;
+                    const last = leavingMedia && !(next?.matches('.note-text, .code-container') &&
+                        NoteSteps.textNeighbor(next) === neighbor);
                     apply(moveVertical(node, blocks, forward));
+                    if (last) {
+                        const item = blocks[neighbor.dataset.block];
+                        const prior = layout(item);
+                        apply(redo => setLayout(neighbor, item, redo ? { stacked: true } : prior));
+                    }
                 } else {
                     apply(swapSides(node, blocks, forward, group));
                 }

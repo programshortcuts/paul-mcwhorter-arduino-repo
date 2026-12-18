@@ -161,3 +161,17 @@
     overflow-wrap: anywhere;
 }
 .note-text.drop-column { outline: 2px dashed var(--accent, #386c96); }
+
+/* A media row with its final side line moved out fills the available space. */
+.note-blocks > .media-block[data-stacked]:not([data-float], .is-resizing) {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+}
+.note-step .media-block[data-stacked]:not([data-float], .is-resizing) .media-stage:not(.enlarge),
+.note-step .media-block[data-stacked]:not([data-float], .is-resizing) .media-stage:not(.enlarge) > :is(img, video) {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+}
