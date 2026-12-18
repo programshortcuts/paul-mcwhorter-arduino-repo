@@ -26,8 +26,8 @@
     const container = document.querySelector('#steps');
     const template = document.querySelector('#note-template');
     const storage = NoteSteps.createStorage(document.querySelector('#save-status'));
-    const zoom = NoteSteps.createZoom(container);
     const history = NoteSteps.createHistory(container, storage);
+    const zoom = NoteSteps.createZoom(container, storage, history);
     const importer = NoteSteps.createImporter(container, storage, history);
     const media = NoteSteps.createMedia(zoom, storage.save, (...args) => addFiles(...args));
     const renderer = NoteSteps.createRenderer(container, template, media);

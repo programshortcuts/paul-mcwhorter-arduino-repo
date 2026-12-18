@@ -1,4 +1,4 @@
-NoteSteps.createZoom = function (container) {
+NoteSteps.createZoom = function (container, storage, history) {
     const frame = window.frameElement;
     const controlStripHeight = 72;
     let touchPlayer = null;
@@ -35,6 +35,13 @@ NoteSteps.createZoom = function (container) {
     }
     function resetSize(media) {
         const block = media.closest('.media-block');
+        if (media.matches('img')) {
+            const item = storage.notes[block.closest('.note-step').dataset.note].blocks[block.dataset.block];
+            if (item.imageWidth != null) {
+                delete item.imageWidth;
+                storage.save();
+            }
+        }
         block.classList.remove('is-resizing');
         block.style.removeProperty('--media-width');
         block.style.removeProperty('--image-ratio');
@@ -132,6 +139,122 @@ NoteSteps.createZoom = function (container) {
         const next = Math.min(limit, Math.max(32, current * (grow ? 1.1 : 1 / 1.1)));
         block.style.setProperty('--media-width', next + 'px');
     }
+
+    // Claim just the edges before the normal block drag or long press starts.
+    let sizing;
+    function resizeImage(target) {
+        const stage = target.closest('.media-stage:not(.enlarge)');
+        return stage?.querySelector('img:not([hidden])');
+    }
+
+    function edgeAt(event, image) {
+        const box = image.getBoundingClientRect();
+        const touch = event.pointerType !== 'mouse';
+        const x = event.clientX - box.left, y = event.clientY - box.top;
+        const dx = Math.min(x, box.width - x), dy = Math.min(y, box.height - y);
+        // Corners extend farther inward than sides. Keep the center free for moving.
+        const corner = touch ? 34 : 24;
+        const nearCorner = dx <= Math.min(corner, box.width / 3) &&
+            dy <= Math.min(corner, box.height / 3);
+        const band = touch ? 22 : 15;
+        const h = nearCorner || dx <= Math.min(band, box.width / 4) ? (x < box.width / 2 ? 'w' : 'e') : '';
+        const v = nearCorner || dy <= Math.min(band, box.height / 4) ? (y < box.height / 2 ? 'n' : 's') : '';
+        return v + h;
+    }
+
+    function markEdge(image, edge) {
+        if (edge) {
+            image.dataset.resizeEdge = edge;
+            image.parentElement.style.setProperty('--resize-cursor', edge + '-resize');
+        } else {
+            delete image.dataset.resizeEdge;
+            image.parentElement.style.removeProperty('--resize-cursor');
+        }
+    }
+
+    container.addEventListener('pointerdown', event => {
+        if (sizing || !event.isPrimary || event.button !== 0 || event.altKey || event.shiftKey) return;
+        const image = resizeImage(event.target);
+        if (!image) return;
+        const edge = edgeAt(event, image);
+        if (!edge) return;
+        const block = image.closest('.media-block');
+        const item = storage.notes[block.closest('.note-step').dataset.note].blocks[block.dataset.block];
+        sizing = {
+            image, block, item, edge, id: event.pointerId,
+            x: event.clientX, y: event.clientY, box: image.getBoundingClientRect(),
+            oldWidth: block.style.getPropertyValue('--media-width'), saved: item.imageWidth
+        };
+        image.setPointerCapture(event.pointerId);
+        markEdge(image, edge);
+        event.stopPropagation();
+    }, true);
+
+    container.addEventListener('pointerout', event => {
+        const image = resizeImage(event.target);
+        if (!sizing && image?.dataset.resizeEdge) markEdge(image, '');
+    });
+    container.addEventListener('pointermove', event => {
+        if (!sizing) {
+            const image = resizeImage(event.target);
+            if (image && !event.buttons) markEdge(image, edgeAt(event, image));
+            return;
+        }
+        if (event.pointerId !== sizing.id) return;
+        const { box, edge, block } = sizing;
+        const dx = event.clientX - sizing.x, dy = event.clientY - sizing.y;
+        if (!sizing.width && Math.hypot(dx, dy) < (event.pointerType === 'mouse' ? 2 : 4)) return;
+        const horizontal = edge.includes('w') ? -dx : dx;
+        const vertical = (edge.includes('n') ? -dy : dy) * box.width / box.height;
+        const delta = edge.length === 2 ? (Math.abs(horizontal) > Math.abs(vertical) ? horizontal : vertical)
+            : /[ew]/.test(edge) ? horizontal : vertical;
+        sizing.width = Math.min(block.parentElement.clientWidth, Math.max(32, Math.round(box.width + delta)));
+        block.classList.add('drag-sizing', 'is-resizing');
+        block.style.setProperty('--media-width', sizing.width + 'px');
+    });
+
+    function finishResize(cancel) {
+        if (!sizing) return;
+        const { image, block, item, id, oldWidth, saved, width } = sizing;
+        sizing = null;
+        if (image.hasPointerCapture(id)) image.releasePointerCapture(id);
+        markEdge(image, '');
+        block.classList.remove('drag-sizing');
+        if (!width) return;
+        function apply(forward) {
+            const value = forward ? width + 'px' : oldWidth;
+            block.classList.toggle('is-resizing', !!value);
+            block.style.setProperty('--media-width', value);
+            if (forward) item.imageWidth = width;
+            else if (saved == null) delete item.imageWidth;
+            else item.imageWidth = saved;
+        }
+        apply(!cancel);
+        if (cancel) return;
+        history.record(apply);
+        // A completed resize must not trigger click-to-zoom.
+        const ignore = e => {
+            if (e.target === image) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        };
+        container.addEventListener('click', ignore, { capture: true, once: true });
+        setTimeout(() => container.removeEventListener('click', ignore, true), 0);
+    }
+    container.addEventListener('pointerup', e => {
+        if (e.pointerId === sizing?.id) finishResize(false);
+    });
+    container.addEventListener('pointercancel', e => {
+        if (e.pointerId === sizing?.id) finishResize(true);
+    });
+    window.addEventListener('blur', () => finishResize(true));
+    window.addEventListener('keydown', e => {
+        if (sizing && e.key === 'Escape') {
+            e.preventDefault();
+            finishResize(true);
+        }
+    }, true);
 
     // On touch screens the stage covers the picture above the native controls.
     NoteSteps.mediaTarget = target => target.closest('.media-stage img, .media-stage video') ||

@@ -89,3 +89,35 @@
         width: 100%;
     }
 }
+
+/* Match the cursor to the active resize edge without covering the picture. */
+.media-stage:not(.enlarge) img[data-resize-edge] {
+    outline: 2px solid var(--accent, #386c96);
+    outline-offset: -2px;
+    cursor: var(--resize-cursor);
+}
+.note-step .note-blocks > .step-img.is-resizing {
+    width: var(--media-width);
+}
+.note-step .step-img.drag-sizing {
+    transition: none;
+}
+
+/* The transparent rim catches grabs just beyond the image boundary. */
+.media-stage:not(.enlarge):has(> img:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    cursor: var(--resize-cursor, grab);
+}
+.media-stage:not(.enlarge) > img {
+    position: relative;
+}
+.media-stage:has(> img) {
+    touch-action: pinch-zoom;
+}
+@media (any-pointer: coarse) {
+    .media-stage:not(.enlarge):has(> img:not([hidden]))::before {
+        inset: -10px;
+    }
+}

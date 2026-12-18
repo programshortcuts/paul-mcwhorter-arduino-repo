@@ -10,6 +10,9 @@ NoteSteps.createRenderer = function (container, template, media) {
         if (['text', 'code'].includes(block.type) && Number.isInteger(block.gapLines) && block.gapLines > 0) {
             el.style.setProperty('--gap-lines', block.gapLines);
         }
+        if (block.type === 'image' && Number.isFinite(block.imageWidth)) {
+            el.style.setProperty('--media-width', block.imageWidth + 'px');
+        }
         if (block.fileId) {
             media.renderAttachment(el, block, file);
         } else if (block.type === 'text' || block.type === 'code') {
@@ -35,6 +38,7 @@ NoteSteps.createRenderer = function (container, template, media) {
         } else {
             media.renderMedia(el, block, article);
         }
+        if (el.style.getPropertyValue('--media-width')) el.classList.add('is-resizing');
         el.querySelectorAll('[data-field]').forEach(field => NoteSteps.readField(field, field.textContent));
         article.querySelector('.note-blocks').append(el);
         return el;
