@@ -1,6 +1,7 @@
 // nav/side-bar-nav.js
 
 import { tutorialLink } from "../ui/change-tutorial-link.js";
+import { focusLesson } from "./lesson-focus.js";
 
 const sidebarButton = document.querySelector('#sideBarBtn');
 const list = document.querySelector('#sideBarList');
@@ -84,17 +85,20 @@ export function sideBarNav(e) {
         sidebarButton.click();
     }
 
+    if (!e.shiftKey && key === 'arrowright') {
+        e.preventDefault();
+        if (!e.repeat) focusLesson(true, true);
+        return true;
+    }
+
     const row = e.target.closest('#sideBarList li');
     const link = row?.querySelector(':scope > a');
     const toggle = row?.querySelector(':scope > .submenu-toggle');
-    if (link === e.target && !e.shiftKey && [' ', 'arrowleft', 'arrowright'].includes(key)) {
+    if (link === e.target && !e.shiftKey && [' ', 'arrowleft'].includes(key)) {
         e.preventDefault();
         const open = toggle?.getAttribute('aria-expanded') === 'true';
         if (key === ' ') {
             if (!e.repeat) toggle?.click();
-        } else if (key === 'arrowright') {
-            if (toggle && !open) toggle.click();
-            row.querySelector(':scope > ul > li > a')?.focus();
         } else if (open) toggle.click();
         else parentLink(link)?.focus();
         return true;

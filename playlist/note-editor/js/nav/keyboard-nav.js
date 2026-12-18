@@ -126,6 +126,7 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             }
         }
         let best, score = Infinity;
+        let below, belowGap = Infinity;
         for (const node of nodes) {
             if (node === current) continue;
             const rect = navigationBox(node, !vertical);
@@ -135,8 +136,15 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             const offset = vertical
                 ? Math.max(a.left - b.right, b.left - a.right)
                 : Math.max(a.top - b.bottom, b.top - a.bottom);
-            // Left/right stays on the same row. Up/down favors the same column.
-            if (!vertical && offset >= 0) continue;
+            // Prefer a direct neighbor, then the nearest lower card on that side.
+            if (!vertical && offset >= 0) {
+                const drop = rect.top - origin.bottom;
+                if (drop >= 0 && drop < belowGap && node.matches('pre.copy-code, img, video')) {
+                    below = node;
+                    belowGap = drop;
+                }
+                continue;
+            }
             const distance = vertical ? gap + Math.max(0, offset) * 2
                 : gap + Math.abs(a.top - b.top) * 0.5;
             if (distance < score) {
@@ -144,9 +152,12 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
                 score = distance;
             }
         }
+        best ??= below;
         if (best) {
             best.focus({ preventScroll: true });
             best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        } else if (event.key === 'ArrowLeft' && !event.repeat) {
+            window.frameElement?.cycleSidebar?.();
         }
     }
 
@@ -341,6 +352,11 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
             if (event.shiftKey) return moveBlock(event);
             if (step && target !== step) return arrowFocus(event, step);
+            if (step && key === 'arrowleft' && window.frameElement?.cycleSidebar) {
+                event.preventDefault();
+                if (!event.repeat) window.frameElement.cycleSidebar();
+                return;
+            }
             // Whole-step arrows share F/E navigation without entering the step.
             if (target === step && key === 'arrowdown') key = 'f';
             else if (target === step && key === 'arrowup') key = 'e';
