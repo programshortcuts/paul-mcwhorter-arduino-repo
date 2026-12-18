@@ -396,7 +396,33 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         };
     }
 
+    function moveStep(event, step) {
+        event.preventDefault();
+        if (event.repeat) return;
+        const down = event.key === 'ArrowDown';
+        const neighbor = down ? step.nextElementSibling : step.previousElementSibling;
+        if (!neighbor?.matches('.note-step')) return;
+
+        const parent = step.parentElement;
+        const from = Number(step.dataset.note);
+        const to = Number(neighbor.dataset.note);
+        const notes = storage.notes;
+        function apply(forward) {
+            const anchor = forward === down ? neighbor.nextElementSibling : neighbor;
+            if (parent.moveBefore) parent.moveBefore(step, anchor);
+            else parent.insertBefore(step, anchor);
+            [notes[from], notes[to]] = [notes[to], notes[from]];
+        }
+        apply(true);
+        history.record(apply);
+        step.focus({ preventScroll: true });
+        step.scrollIntoView({ block: 'start', inline: 'nearest' });
+    }
+
     return function moveBlock(event, selection = null, field = event.target) {
+        if (field.matches('.note-step') && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+            return moveStep(event, field);
+        }
         const fields = (selection || [field]).filter(el =>
             el.matches('.note-text > p, .media-stage img, .media-stage video, pre.copy-code, .code-container > button'));
         if (!fields.length) return;

@@ -67,7 +67,8 @@ export function initKeyExit({renderSidebar,exitEditMode}) {
 export function editPageName(link, save, parent = null) {
     const input = document.createElement("input");
     input.className = "rename-page";
-    input.setAttribute("aria-label", parent ? "New subpage name" : "Page name");
+    const topLevel = link.parentElement.parentElement.id === "sideBarList";
+    input.setAttribute("aria-label", !parent ? "Page name" : topLevel ? "New page name" : "New subpage name");
     input.value = parent ? "" : link.textContent;
     const row = link.parentElement;
     const list = row.parentElement;
@@ -76,7 +77,7 @@ export function editPageName(link, save, parent = null) {
     function cancel() {
         if (parent) {
             row.remove();
-            if (!list.children.length) list.remove();
+            if (!topLevel && !list.children.length) list.remove();
         } else {
             input.replaceWith(link);
         }

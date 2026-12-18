@@ -56,12 +56,17 @@
 .note-step [data-field]::before {
     position: absolute;
     left: 0;
-    content: counter(note-line) / "";
+    /* Keep the gutter clickable even when no line number is shown. */
+    content: "\00a0";
     color: #758599;
     font: 400 .75rem/1.8 ui-monospace, monospace;
     text-align: right;
     pointer-events: none;
     user-select: none;
+}
+
+.note-step:has(:focus) [data-field]::before {
+    content: counter(note-line) / "";
 }
 
 .note-step [data-field="title"][contenteditable="false"]::before {
@@ -86,5 +91,3 @@
 }
 .static-lesson .note-step .code-container { margin-block: 6px; }
 .static-lesson .note-step .note-blocks { row-gap: 0; }
-.static-lesson .note-step [data-field]::before { visibility: hidden; }
-.static-lesson .note-step:focus-within [data-field]::before { visibility: visible; }

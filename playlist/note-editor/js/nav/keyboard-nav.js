@@ -170,7 +170,8 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             if (window.frameElement) parent.scrollTo({ top: 0 });
             return;
         }
-        node.scrollIntoView({ block: node === page ? 'start' : 'center', inline: 'nearest' });
+        const returningToStep = node !== event.target && node.matches('.note-step') && node.contains(event.target);
+        node.scrollIntoView({ block: node === page || returningToStep ? 'start' : 'center', inline: 'nearest' });
     }
 
     let lineReturn = null;

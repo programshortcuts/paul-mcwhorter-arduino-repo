@@ -113,14 +113,50 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         shell.addEventListener('pointerdown', dismissInsertion, true);
         window.addEventListener('pagehide', () => shell.removeEventListener('pointerdown', dismissInsertion, true));
     }
+    container.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
+            event.altKey || event.shiftKey || event.target.isContentEditable ||
+            event.target.closest('input, textarea, select, dialog')) return;
+        if (event.key === 'Escape' && insertion?.origin) {
+            event.preventDefault();
+            const { origin } = insertion;
+            dismissInsertion();
+            origin.focus();
+            return;
+        }
+        if (event.key !== '=') return;
+        const origin = event.target;
+        const article = origin.closest('.note-step');
+        if (!article || origin.closest('.insert-menu')) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        article.classList.remove('is-compact');
+        article.querySelector('.add-menu').open = false;
+        const row = origin.closest('.note-text > p');
+        const block = origin.closest('[data-block]');
+        const anchor = row || block || origin.closest('header') || origin;
+        const rect = anchor.getBoundingClientRect();
+        const list = article.querySelector('.note-blocks');
+        let before = block ? block.nextElementSibling :
+            origin.closest('header') ? list.firstElementChild : null;
+        if (block?.dataset.codeSide && before?.matches('.code-container')) before = before.nextElementSibling;
+        showInsertion(article, rect.left, rect.bottom + 18, {
+            origin, before, column: row?.parentElement, row: row?.nextElementSibling
+        });
+        insertion.menu.querySelector('button').focus({ preventScroll: true });
+        insertion.menu.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') dismissInsertion();
     });
+    document.addEventListener('focusin', event => {
+        if (insertion?.origin && !insertion.menu.contains(event.target)) dismissInsertion();
+    });
+
     container.addEventListener('insert-at-line', event => {
         dismissInsertion();
         const article = event.target;
         const { x, y } = event.detail;
-        const bounds = article.getBoundingClientRect();
         const blocks = article.querySelector('.note-blocks');
         const children = [...blocks.children];
         const below = node => node.getBoundingClientRect().top > y;
@@ -134,14 +170,20 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         let before = children.find(below);
         // A new block must never split a side column from its code card.
         if (before?.previousElementSibling?.dataset.codeSide) before = before.nextElementSibling;
+        showInsertion(article, x, y, { before, column, row: column && [...column.children].find(below) });
+    });
+
+    function showInsertion(article, x, y, point) {
+        dismissInsertion();
+        const bounds = article.getBoundingClientRect();
         const menu = article.querySelector('.add-menu').cloneNode(true);
         menu.classList.add('insert-menu');
         menu.open = true;
         article.append(menu);
         menu.style.left = Math.max(4, Math.min(x - bounds.left - 12, bounds.width - menu.offsetWidth - 6)) + 'px';
         menu.style.top = Math.max(0, y - bounds.top - 14) + 'px';
-        insertion = { menu, before, column, row: column && [...column.children].find(below) };
-    });
+        insertion = { menu, ...point };
+    }
 
     container.addEventListener('click', event => {
         const button = event.target.closest('[data-add]');
@@ -162,10 +204,40 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         }
         const before = point?.before;
         const index = before?.isConnected ? Number(before.dataset.block) : note.blocks.length;
-        note.blocks.splice(index, 0, block);
+        if (point?.origin && point.origin.closest('.media-block')) block.stacked = true;
         const el = renderBlock(block, article, index);
         if (before?.isConnected) before.before(el);
-        history.added(el);
+        if (point?.origin && point.row) {
+            // Split a paragraph group at the chosen line as one undoable insertion.
+            const { column, row } = point;
+            const original = note.blocks[column.dataset.block];
+            const tail = document.createElement('div');
+            tail.className = 'note-text';
+            tail.tabIndex = -1;
+            const remainder = { type: 'text', stacked: true };
+            tail.setAttribute('data-stacked', '');
+            const rows = [...column.children].slice([...column.children].indexOf(row));
+            function insert(forward) {
+                if (forward) {
+                    column.parentNode.insertBefore(el, before || null);
+                    el.after(tail);
+                    tail.append(...rows);
+                    note.blocks.splice(index, 0, block, remainder);
+                    history.syncText(tail, remainder);
+                } else {
+                    column.append(...tail.children);
+                    tail.remove();
+                    el.remove();
+                    note.blocks.splice(index, 2);
+                }
+                history.syncText(column, original);
+            }
+            insert(true);
+            history.record(insert);
+        } else {
+            note.blocks.splice(index, 0, block);
+            history.added(el);
+        }
         article.querySelector('.add-menu').open = false;
         const field = el.querySelector('[data-field]');
         if (field) NoteSteps.editField(field);

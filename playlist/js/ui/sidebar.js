@@ -365,13 +365,42 @@ async function loadPage(page) {
 function initCreatePageButton() {
     const createBtn = document.querySelector("#createSidePage");
     const list = document.querySelector("#sideBarList");
-    function create(title, parentId) {
+    function create(title, parentId, index = pages.length) {
         const newPage = {
             id: crypto.randomUUID(), title, parentId,
             type: 'note-editor', startWithStep: true
         };
-        changePages([...pages, newPage], pages.length);
+        const next = [...pages];
+        next.splice(index, 0, newPage);
+        changePages(next, index);
     }
+
+    const sidebar = list.closest(".side-bar");
+    const button = sidebar.querySelector("#sideBarBtn");
+    sidebar.addEventListener("keydown", event => {
+        if (event.key !== "=" || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey ||
+            event.defaultPrevented || event.isComposing || event.target.closest("input, textarea, select, dialog, [contenteditable]")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.repeat) return;
+
+        const id = event.target.closest("li")?.querySelector(":scope > a")?.dataset.pageId ?? currentPage?.id;
+        if (button.getAttribute("aria-expanded") === "false") button.click();
+        if (isEditMode()) {
+            exitEditMode();
+            renderSidebar();
+        }
+        const link = [...list.querySelectorAll("a")].find(item => item.dataset.pageId === id);
+        const branch = link?.closest("#sideBarList > li");
+        const draft = document.createElement("li");
+        if (branch) branch.after(draft);
+        else list.append(draft);
+        const nextId = draft.nextElementSibling?.querySelector(":scope > a")?.dataset.pageId;
+        const index = nextId ? pages.findIndex(page => page.id === nextId) : pages.length;
+        const origin = link && !link.closest("[hidden]") ? link : button;
+        editPageName(draft.appendChild(document.createElement("a")),
+            title => create(title, undefined, index), origin);
+    });
 
     list.addEventListener("keydown", event => {
         if (!event.shiftKey || event.defaultPrevented || event.metaKey || event.ctrlKey ||
