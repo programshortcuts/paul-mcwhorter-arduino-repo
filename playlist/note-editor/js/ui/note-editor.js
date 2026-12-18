@@ -60,12 +60,15 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         if (field.matches('[data-field]') && field.isContentEditable) NoteSteps.readField(field);
     });
     container.addEventListener('click', event => {
-        const title = event.target.closest('[data-field="title"]');
+        const title = event.target.closest('.step-number, [data-field="title"]');
         if (title && !title.isContentEditable && !event.defaultPrevented) {
             title.closest('.note-step').classList.toggle('is-compact');
         }
     });
     container.addEventListener('dblclick', event => {
+        // Line 0 is drawn by the title's ::before, outside the editable box.
+        if (event.target.matches('[data-field="title"]') &&
+            event.clientX < event.target.getBoundingClientRect().left) return;
         if (event.target.matches('[data-field]')) NoteSteps.editField(event.target);
     });
 

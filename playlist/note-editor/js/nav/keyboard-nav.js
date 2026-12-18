@@ -314,7 +314,7 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             }
             return;
         }
-        if (!page.contains(target) && target !== document.body && !['a', 'k', 'i'].includes(key)) return;
+        if (!page.contains(target) && target !== document.body && !['a', 'k', 'i', 'c'].includes(key)) return;
         const step = target.closest('.note-step');
         const field = target.closest('[data-field]');
         if (event.metaKey) {
@@ -367,11 +367,15 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             zoom.resizeMedia(target, key === '+' || key === '=');
             return;
         }
-        if (step && key === 'c') {
-            if (!step.querySelector('pre.copy-code')) return;
-            step.classList.remove('is-compact');
-            const stops = items(step).filter(node => node === target || node.matches('pre.copy-code'));
-            return cycleFocus(event, stops, event.shiftKey ? -1 : 1);
+        if (key === 'c') {
+            const codes = [...page.querySelectorAll('.note-step pre.copy-code')].filter(visible);
+            if (!codes.length) return;
+            const origin = target.closest('.code-container') || target;
+            const direction = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+            if (event.shiftKey) codes.reverse();
+            const next = codes.find(code => code.closest('.code-container') !== origin &&
+                (origin.compareDocumentPosition(code) & direction));
+            return go(event, next || codes[0]);
         }
         if (key === 'i') {
             if (!step) return focusNearbyMedia(event);

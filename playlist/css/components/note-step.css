@@ -21,6 +21,7 @@
     overflow-wrap: anywhere;
 }
 
+.note-step .step-number,
 .note-step [data-field="title"][contenteditable="false"] {
     cursor: pointer;
 }
@@ -61,6 +62,10 @@
     text-align: right;
     pointer-events: none;
     user-select: none;
+}
+
+.note-step [data-field="title"][contenteditable="false"]::before {
+    pointer-events: auto;
 }
 
 .note-step [data-field]:focus::before {
