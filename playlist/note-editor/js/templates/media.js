@@ -3,6 +3,13 @@ NoteSteps.createMedia = function (zoom, save, addFiles) {
     const { fileStore } = NoteSteps;
     const attachmentFiles = new WeakMap();
 
+    // The video can be narrower than its flex column.
+    const videoWidths = new ResizeObserver(entries => {
+        for (const { target, contentRect } of entries) {
+            target.parentElement?.style.setProperty('--video-width', contentRect.width + 'px');
+        }
+    });
+
     function source(value) {
         const url = new URL(value, document.baseURI);
         if (!['http:', 'https:', 'file:'].includes(url.protocol)) throw Error('Unsupported URL');
@@ -52,6 +59,7 @@ NoteSteps.createMedia = function (zoom, save, addFiles) {
         el.querySelector('[data-media="alt"]').value = block.alt;
         el.querySelector('details').open = !block.url;
         const stage = el.querySelector('.media-stage');
+        if (block.type === 'video') videoWidths.observe(stage);
         const error = el.querySelector('.media-error');
         const apply = () => {
             collapse();

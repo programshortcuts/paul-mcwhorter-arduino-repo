@@ -3,6 +3,19 @@
     font-size: .85rem;
 }
 
+.step-vid > .media-stage:has(video) + .media-editor {
+    margin-top: 2px;
+}
+
+.step-vid > .media-stage:has(video) + .media-editor > summary {
+    width: min(100%, var(--video-width, 100%));
+    text-align: right;
+}
+
+.step-vid[data-float="right"] > .media-editor > summary {
+    margin-left: auto;
+}
+
 .media-editor label {
     display: block;
     margin: 6px 0;

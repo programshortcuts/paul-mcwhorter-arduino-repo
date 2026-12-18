@@ -182,7 +182,11 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         step.classList.remove('is-compact');
         const title = step.querySelector('[data-field="title"]');
         const lines = [title, ...step.querySelectorAll('.note-text > p, pre.copy-code')];
-        const current = lines.indexOf(event.target.closest('[data-field]'));
+        jumpWithin(event, lines, digit, event.target.closest('[data-field]'));
+    }
+
+    function jumpWithin(event, lines, digit, target) {
+        const current = lines.indexOf(target);
         const matches = lines.filter((node, number) => number % 10 === digit && node && visible(node));
         event.preventDefault();
         const last = lines.findLast(node => node && visible(node));
@@ -217,10 +221,60 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         for (let count = 0; count < list.length; count++) {
             index = (index + direction + list.length) % list.length;
             const next = list[index];
+            // Visit each code block once with F/E. Tab still reaches Copy.
+            if (next.matches('.code-container > button')) continue;
             // Skip controls that refuse focus or would swallow the next F/E as text.
             if (next.matches('input:not([type="file"]), textarea, select')) continue;
             go(event, next);
             if (document.activeElement === next) return;
+        }
+    }
+
+    const codePositions = new WeakMap();
+
+    function caretLine(pre) {
+        const selection = window.getSelection();
+        if (!pre.contains(selection.focusNode)) return codePositions.get(pre) ?? 0;
+        const range = document.createRange();
+        range.setStart(pre, 0);
+        range.setEnd(selection.focusNode, selection.focusOffset);
+        // Existing lines use newlines, but Enter can insert a <br> during editing.
+        const prefix = range.cloneContents();
+        return prefix.textContent.split('\n').length - 1 + prefix.querySelectorAll('br').length;
+    }
+
+    function enterCode(event, pre) {
+        event.preventDefault();
+        if (event.repeat) return;
+        const index = codePositions.get(pre) ?? 0;
+        go(event, pre.children[index] || pre.lastElementChild);
+    }
+
+    function navigateCode(event, line, key, digit) {
+        const pre = line.parentElement;
+        if (digit !== null) {
+            // Slot zero is reserved for the step title in note navigation.
+            return jumpWithin(event, [null, ...pre.children], Number(digit), line);
+        }
+        if (key === 'f' || key === 'e') {
+            return cycleFocus(event, [...pre.children], key === 'f' ? 1 : -1);
+        }
+        if (key === 'escape' || key === 'arrowleft') return go(event, pre);
+        if (key === 'arrowup' || key === 'arrowdown') {
+            const next = key === 'arrowup' ? line.previousElementSibling : line.nextElementSibling;
+            return go(event, next || line);
+        }
+        if (key === 'home' || key === 'end') {
+            return go(event, key === 'home' ? pre.firstElementChild : pre.lastElementChild);
+        }
+        if (key === 'enter' && event.shiftKey) {
+            event.preventDefault();
+            const range = document.createRange();
+            range.setStart(pre, 0);
+            range.setEndBefore(line);
+            const offset = range.toString().length;
+            NoteSteps.editField(pre);
+            if (pre.firstChild) window.getSelection().collapse(pre.firstChild, offset);
         }
     }
 
@@ -235,6 +289,9 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         if (!step) return;
         if (step !== lastStep) lastItem = null;
         lastStep = step;
+        if (event.target.matches('.code-line')) {
+            codePositions.set(event.target.parentElement, Number(event.target.dataset.line) - 1);
+        }
         if (event.target !== step) lastItem = event.target;
     });
 
@@ -248,6 +305,12 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
     function cycleMain(event, step, steps) {
         event.preventDefault();
         if (event.repeat) return;
+        if (event.target.matches('.code-line')) {
+            go(event, event.target.parentElement);
+            // Moving up must not replace the line we resume from the page.
+            lastItem = event.target;
+            return;
+        }
         if (step) {
             go(event, event.target === step ? page : step);
             return;
@@ -337,6 +400,14 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             if (!event.repeat) NoteSteps.editField(target.parentElement.querySelector('pre'));
             return;
         }
+        // Shift + 8 produces "*" on US keyboards, so read the physical digit.
+        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1] ?? (/^[0-9]$/.test(key) ? key : null);
+        if (target.matches('.code-line') &&
+            (digit !== null || ['f', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright',
+                'home', 'end', 'escape', 'enter'].includes(key))) {
+            event.preventDefault();
+            return navigateCode(event, target, key, digit);
+        }
         const toggleEdit = event.shiftKey && key === 'enter' && target === field;
         if (toggleEdit) {
             event.preventDefault();
@@ -349,7 +420,10 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         if (target.isContentEditable || target.matches('input:not([type="file"]), textarea, select')) {
             if (field && (key === 'escape' || toggleEdit)) {
                 event.preventDefault();
+                // Blur rebuilds the highlighted rows, so capture the caret first.
+                const line = toggleEdit && field.matches('pre.copy-code') ? caretLine(field) : null;
                 field.blur();
+                if (line !== null) return go(event, field.children[line] || field.lastElementChild);
                 field.focus({ preventScroll: true });
             }
             return;
@@ -390,8 +464,6 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             if (stops.length === 1 && stops[0] === target) return;
             return cycleFocus(event, stops, event.shiftKey ? -1 : 1);
         }
-        // Shift + 8 produces "*" on US keyboards, so read the physical digit.
-        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1] ?? (/^[0-9]$/.test(key) ? key : null);
         if (step && target === step && digit === '0' && !event.shiftKey) {
             return go(event, step.querySelector('[data-field="title"]'));
         }
@@ -428,7 +500,7 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             if (target === page || target === document.body) go(event, steps[0]);
             else if (target === step) go(event, items(step)[0]);
             else if (target.matches('.code-container, pre.copy-code')) {
-                go(event, target.closest('.code-container')?.querySelector(':scope > button'));
+                enterCode(event, target.closest('.code-container').querySelector('pre.copy-code'));
             }
             else if (target.matches('img, video')) {
                 event.preventDefault();

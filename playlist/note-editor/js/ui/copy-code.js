@@ -12,20 +12,27 @@ NoteSteps.formatCode = function (pre) {
     label.textContent = language;
 
     const tokens = /(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|~?\/[\w./:-]+)|(?<comment>\/\/[^\n]*|#[^\n]*)|(?<key>[\w.-]+(?=:(?:\s|$)))|(?<keyword>\b(?:void|int|bool|float|const|let|var|if|else|for|while|return|function|true|false|HIGH|LOW|OUTPUT|INPUT|\d+)\b)/g;
-    let offset = 0;
     const fragment = document.createDocumentFragment();
-    for (const match of text.matchAll(tokens)) {
-        if (match.index > offset) fragment.append(text.slice(offset, match.index));
-        const span = document.createElement('span');
-        span.className = 'syntax-' + Object.keys(match.groups).find(name => match.groups[name] !== undefined);
-        span.textContent = match[0];
-        fragment.append(span);
-        offset = match.index + match[0].length;
-    }
-    if (offset) {
-        fragment.append(text.slice(offset));
-        pre.replaceChildren(fragment);
-    }
+    // Keep literal newlines between inline rows so copying and editing preserve the source.
+    text.split('\n').forEach((line, index) => {
+        if (index) fragment.append('\n');
+        const row = document.createElement('span');
+        row.className = 'code-line';
+        row.tabIndex = -1;
+        row.dataset.line = index + 1;
+        let offset = 0;
+        for (const match of line.matchAll(tokens)) {
+            if (match.index > offset) row.append(line.slice(offset, match.index));
+            const span = document.createElement('span');
+            span.className = 'syntax-' + Object.keys(match.groups).find(name => match.groups[name] !== undefined);
+            span.textContent = match[0];
+            row.append(span);
+            offset = match.index + match[0].length;
+        }
+        if (offset < line.length) row.append(line.slice(offset));
+        fragment.append(row);
+    });
+    pre.replaceChildren(fragment);
 };
 
 NoteSteps.initCopyCode = function (pre) {

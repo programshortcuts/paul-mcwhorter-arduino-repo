@@ -65,7 +65,7 @@
     user-select: none;
 }
 
-.note-step:has(:focus) [data-field]::before {
+.note-step:has(:focus):not(:has(.code-line:focus)) [data-field]::before {
     content: counter(note-line) / "";
 }
 

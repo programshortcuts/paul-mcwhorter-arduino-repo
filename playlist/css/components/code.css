@@ -71,3 +71,41 @@
 .dark-mode .copy-code .syntax-string { color: #90e9a9; }
 .dark-mode .copy-code .syntax-comment { color: #c4ced6; }
 .dark-mode .copy-code .syntax-keyword { color: #9cdcff; }
+
+/* Keep ordinary clicks on the code block until Enter activates its lines. */
+.copy-code:not(:has(.code-line:focus)) .code-line {
+    pointer-events: none;
+}
+.copy-code:has(> .code-line:only-child:empty):not(:focus-within)::after {
+    content: attr(data-placeholder);
+    color: #666;
+}
+.copy-code:has(.code-line:focus) {
+    position: relative;
+    padding-inline-start: 4ch;
+}
+.copy-code:has(.code-line:focus) .code-line::before {
+    content: attr(data-line) / "";
+    position: absolute;
+    left: 0;
+    width: 3ch;
+    text-align: right;
+    color: #536679;
+    user-select: none;
+}
+.dark-mode .copy-code:has(.code-line:focus) .code-line::before {
+    color: #c4ced6;
+}
+.code-line:empty::after {
+    content: "\200b";
+}
+.copy-code .code-line:focus {
+    background: #488ee52e;
+    outline: 1px solid var(--accent, #4785cd);
+    border-radius: 2px;
+}
+.copy-code:has(.code-line:focus) .code-line:focus::before {
+    color: inherit;
+    background: #488ee53d;
+    border-radius: 3px;
+}
