@@ -411,7 +411,7 @@ function initCreatePageButton() {
         event.stopPropagation();
         if (event.repeat) return;
 
-        let link = event.target.closest("li").querySelector(":scope > a");
+        const link = event.target.closest("li").querySelector(":scope > a");
         const id = link.dataset.pageId;
         if (rename) {
             const page = pages.find(item => item.id === id);
@@ -423,6 +423,11 @@ function initCreatePageButton() {
             return;
         }
 
+        addChild(link);
+    });
+
+    function addChild(link, first = false) {
+        const id = link.dataset.pageId;
         if (isEditMode()) {
             exitEditMode();
             renderSidebar();
@@ -432,13 +437,74 @@ function initCreatePageButton() {
         let submenu = row.querySelector(":scope > ul");
         if (!submenu) submenu = row.appendChild(document.createElement("ul"));
         if (submenu.hidden) row.querySelector(":scope > .submenu-toggle").click();
-        const draft = submenu.appendChild(document.createElement("li"));
+        const draft = document.createElement("li");
+        if (first) submenu.prepend(draft);
+        else submenu.append(draft);
         const child = draft.appendChild(document.createElement("a"));
-        editPageName(child, title => create(title, id), link);
-    });
+        const index = first ? pages.findIndex(page => page.id === id) + 1 : pages.length;
+        editPageName(child, title => create(title, id, index), link);
+    }
+
+    initSubpageHold(list, link => addChild(link, true));
     createBtn.addEventListener("click", () => {
         const title = prompt("Enter page title")?.trim();
         if (title) create(title);
+    });
+}
+
+function initSubpageHold(list, addChild) {
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "add-subpage";
+    plus.textContent = "+";
+    let hold, suppressTap = false;
+
+    function cancelHold() {
+        clearTimeout(hold?.timer);
+        hold = null;
+    }
+
+    document.addEventListener("pointerdown", event => {
+        cancelHold();
+        suppressTap = false;
+        if (event.target === plus) return;
+        plus.remove();
+        const link = event.target.closest("#sideBarList a[data-page-id]");
+        if (!link || event.pointerType !== "touch" || !event.isPrimary || isEditMode()) return;
+        hold = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        hold.timer = setTimeout(() => {
+            if (!link.isConnected) return;
+            suppressTap = true;
+            plus.setAttribute("aria-label", "Add subpage to " + link.textContent);
+            link.after(plus);
+        }, 550);
+    }, true);
+    list.addEventListener("pointermove", event => {
+        if (event.pointerId !== hold?.id) return;
+        if (Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10) {
+            cancelHold();
+            plus.remove();
+        }
+    });
+    list.addEventListener("pointerup", cancelHold);
+    list.addEventListener("pointercancel", () => {
+        cancelHold();
+        plus.remove();
+    });
+    list.addEventListener("contextmenu", event => {
+        if (hold || suppressTap) event.preventDefault();
+    });
+    // Releasing the hold must neither open the lesson nor activate the new button.
+    list.addEventListener("click", event => {
+        if (!suppressTap || !event.detail) return;
+        suppressTap = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+    plus.addEventListener("click", () => {
+        const link = plus.previousElementSibling;
+        plus.remove();
+        addChild(link);
     });
 }
 

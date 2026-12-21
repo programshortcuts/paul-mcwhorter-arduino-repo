@@ -158,3 +158,15 @@
     outline: 2px solid #3562b5;
     outline-offset: -2px;
 }
+
+#sideBarList .add-subpage {
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.3rem;
+    color: inherit;
+    background: var(--focus-background, #dceafa);
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    touch-action: manipulation;
+}
