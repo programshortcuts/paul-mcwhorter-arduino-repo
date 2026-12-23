@@ -1,7 +1,7 @@
 .media-stage :is(img, video) {
     -webkit-user-drag: none;
     user-select: none;
-    touch-action: pinch-zoom;
+    touch-action: var(--step-touch, auto);
 }
 
 /* Only switch away from the normal flex rows when a float is present. */
@@ -54,7 +54,7 @@
 }
 @media (any-pointer: coarse) {
     .code-container:not(:has([contenteditable="plaintext-only"])) {
-        touch-action: pinch-zoom;
+        touch-action: var(--step-touch, auto);
     }
     .note-text > p[contenteditable="false"],
     .code-container:not(:has([contenteditable="plaintext-only"])),
@@ -65,8 +65,8 @@
     }
 }
 .note-text > p[contenteditable="false"], .copy-code[contenteditable="false"] {
-    cursor: grab;
-    touch-action: pinch-zoom;
+    cursor: var(--step-cursor, auto);
+    touch-action: var(--step-touch, auto);
 }
 :is(.note-text, .code-container).is-moving, .note-text.is-moving p {
     user-select: none;
@@ -147,7 +147,7 @@
 .note-step:not(.is-compact) .note-text > p:first-child[contenteditable="false"]::before {
     pointer-events: auto;
     visibility: visible;
-    cursor: grab;
+    cursor: var(--step-cursor, auto);
 }
 .note-step:not(.is-compact) .note-text > p.show-grip::before {
     visibility: visible;

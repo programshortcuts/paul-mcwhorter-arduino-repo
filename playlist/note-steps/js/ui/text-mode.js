@@ -24,7 +24,7 @@ NoteSteps.readField = function (field, text = field.innerText) {
 };
 
 NoteSteps.editField = function (field) {
-    if (field.isContentEditable) return;
+    if (field.isContentEditable || field.closest('.is-locked')) return;
     field.textContent = field.textContent;
     field.contentEditable = 'plaintext-only';
     field.setAttribute('aria-readonly', 'false');

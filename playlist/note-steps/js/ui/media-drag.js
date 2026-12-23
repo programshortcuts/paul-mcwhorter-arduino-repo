@@ -175,6 +175,8 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         const el = text || media.closest('.media-block');
         const parent = el.parentElement;
         const article = el.closest('.note-step');
+        // Check before the browser focuses the target on this press.
+        if (!article.matches(':not(.is-locked):focus-within:not(:has(.code-line:focus))')) return;
         drag = {
             el, text, parent, article, id: event.pointerId, x: event.clientX, y: event.clientY,
             originalCodeSide: el.dataset.codeSide,
@@ -283,6 +285,10 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
         place(parent, el, index < 0 ? drag.targets.length : index, side);
     });
 
+    container.addEventListener('step-locking', event => {
+        if (drag?.article === event.target) finish(true);
+    });
+
     function finish(cancel) {
         if (!drag) return;
         hideGrip();
@@ -318,7 +324,7 @@ NoteSteps.initMediaDrag = function (container, storage, history, zoom, renderer)
                 unpair?.(forward);
                 change(forward);
                 if (!forward) lift?.(false);
-            });
+            }, parent.closest('.note-step'));
         }
         if (column) {
             // Append paragraphs without breaking an existing code/text pair.

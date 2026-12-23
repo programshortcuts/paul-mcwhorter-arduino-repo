@@ -19,7 +19,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
             !event.shiftKey || event.key.toLowerCase() !== 'd' || field.isContentEditable ||
             !field.matches('.note-step, .note-text > p, pre.copy-code, .code-container > button, .media-stage img')) return;
         event.preventDefault();
-        if (event.repeat) return;
+        if (event.repeat || field.closest('.is-locked')) return;
         if (field.matches('.note-step')) {
             const index = Number(field.dataset.note);
             const note = structuredClone(notes[index]);
@@ -161,6 +161,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
     });
 
     let insertion;
+    container.addEventListener('step-locking', dismissInsertion);
     function dismissInsertion() {
         insertion?.menu.remove();
         insertion = null;
@@ -187,7 +188,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
         if (event.key !== '=') return;
         const origin = event.target;
         const article = origin.closest('.note-step');
-        if (!article || origin.closest('.insert-menu')) return;
+        if (!article || article.matches('.is-locked') || origin.closest('.insert-menu')) return;
         event.preventDefault();
         if (event.repeat) return;
         if (origin === article) return addStep(article);
@@ -242,6 +243,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
     }
 
     function showInsertion(article, x, y, point) {
+        if (article.matches('.is-locked')) return;
         dismissInsertion();
         const bounds = article.getBoundingClientRect();
         const menu = article.querySelector('.add-menu').cloneNode(true);
@@ -270,6 +272,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
     });
 
     function insertItem(article, point, type, pasting) {
+        if (article.matches('.is-locked')) return;
         const note = notes[Number(article.dataset.note)];
         const block = pasting ? structuredClone(clipboard) :
             ['text', 'code'].includes(type) ? { type, text: '' } : { type, url: '', alt: '' };
@@ -314,7 +317,7 @@ NoteSteps.initEditor = function (container, storage, renderer, history) {
                 history.syncText(column, original);
             }
             insert(true);
-            history.record(insert);
+            history.record(insert, article);
         } else {
             note.blocks.splice(index, 0, block);
             history.added(el);

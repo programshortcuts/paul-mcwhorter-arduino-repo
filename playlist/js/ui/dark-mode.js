@@ -1,6 +1,6 @@
 (() => {
     const key = 'paul-arduino:dark-mode';
-    const host = window.frameElement?.matches('.note-editor') ? parent.document : document;
+    const host = window.frameElement?.matches('.note-steps') ? parent.document : document;
     const root = host.documentElement;
 
     if (host === document) {
@@ -23,7 +23,7 @@
         if (event.repeat) return;
 
         const dark = root.classList.toggle('dark-mode');
-        const editor = host.querySelector('iframe.note-editor')?.contentDocument;
+        const editor = host.querySelector('iframe.note-steps')?.contentDocument;
         editor?.documentElement?.classList.toggle('dark-mode', dark);
         try {
             host.defaultView.localStorage.setItem(key, String(dark));

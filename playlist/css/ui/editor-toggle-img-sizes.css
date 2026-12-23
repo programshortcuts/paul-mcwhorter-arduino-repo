@@ -61,7 +61,7 @@
         cursor: zoom-in;
     }
     .media-stage:has(> video) {
-        touch-action: pinch-zoom;
+        touch-action: var(--step-touch, auto);
         -webkit-touch-callout: none;
     }
 }
@@ -114,7 +114,7 @@
     position: relative;
 }
 .media-stage:has(> img) {
-    touch-action: pinch-zoom;
+    touch-action: var(--step-touch, auto);
 }
 @media (any-pointer: coarse) {
     .media-stage:not(.enlarge):has(> img:not([hidden]))::before {

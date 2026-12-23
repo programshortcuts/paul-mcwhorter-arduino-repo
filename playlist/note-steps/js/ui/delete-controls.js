@@ -24,6 +24,8 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         copy.hidden = cross.hidden = true;
     }
 
+    container.addEventListener('step-locking', clear);
+
     function content(step) {
         const items = navigationItems(step).filter(node => node.matches('[data-field], img, video'));
         // A neighboring card can align with the middle of a text column.
@@ -83,7 +85,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
     function confirmRemoval(nodes) {
         const elements = [...new Set(nodes.map(node => node.closest(selector)))];
         const el = elements[0];
-        if (!el || !elements.every(item => container.contains(item))) return;
+        if (!el || elements.some(item => item?.closest('.is-locked, .step-lock')) || !elements.every(item => container.contains(item))) return;
         const titleOnly = elements.length === 1 && el.matches('[data-field="title"]');
         if (titleOnly && !el.textContent) {
             clear();
@@ -150,6 +152,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
             event.target.closest('.media-stage.enlarge video')) return;
         clear();
         suppressClick = false;
+        if (event.target.closest('.is-locked, .step-lock')) return;
         const blank = blankStep(event.target);
         const el = blank || event.target.closest(selector);
         if (!el || !container.contains(el)) return;
@@ -233,6 +236,7 @@ NoteSteps.initDeleteControls = function (container, history, zoom, navigationIte
         if (event.key === 'Shift') shiftPressed = true;
         if (dialog.open || event.isComposing || event.defaultPrevented) return;
         const target = event.target;
+        if (target.closest('.is-locked, .step-lock')) return;
         const editing = target.isContentEditable || target.matches('input, textarea, select');
         const command = event.metaKey || event.ctrlKey;
         modifierTap = range.length && command && event.shiftKey &&

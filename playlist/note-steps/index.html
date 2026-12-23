@@ -10,17 +10,18 @@
     <script src="js/data/file-storage.js" defer></script>
     <script src="js/ui/toggle-img-sizes.js" defer></script>
     <script src="js/ui/file-import.js" defer></script>
-    <script src="js/templates/media.js" defer></script>
+    <script src="js/templates/media-note-steps.js" defer></script>
     <script src="js/templates/note-step.js" defer></script>
     <script src="js/ui/text-history.js" defer></script>
     <script src="js/ui/text-mode.js" defer></script>
-    <script src="js/ui/note-editor.js" defer></script>
+    <script src="js/ui/note-steps.js" defer></script>
     <script src="js/nav/move-block.js" defer></script>
-    <script src="js/nav/keyboard-nav.js" defer></script>
+    <script src="js/nav/note-steps-nav.js" defer></script>
     <script src="js/data/history.js" defer></script>
     <script src="js/ui/delete-controls.js" defer></script>
     <script src="js/ui/copy-code.js" defer></script>
     <script src="js/ui/media-drag.js" defer></script>
+    <script src="js/ui/step-lock.js" defer></script>
     <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -34,6 +35,13 @@
     </main>
     <template id="note-template">
         <article class="note-step" tabindex="0">
+            <button type="button" class="step-lock" aria-label="Lock note-step" aria-keyshortcuts="Shift+Y">
+                <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path class="shackle" d="M15 10V7a4 4 0 0 1 8 0v3"/>
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M12 15v2"/>
+                </svg>
+            </button>
             <header><h4><span class="step-number"></span> <span contenteditable="plaintext-only" data-field="title" role="textbox" aria-label="Note-step title" data-placeholder="Note title"></span></h4></header>
             <div class="note-blocks"></div>
             <details class="add-menu">

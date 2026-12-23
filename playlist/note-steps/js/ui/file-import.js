@@ -4,6 +4,7 @@ NoteSteps.createImporter = function (container, storage, history) {
 
     function bindImports(renderBlock) {
         function addFiles(article, files, target) {
+            if (article.classList.contains("is-locked")) return;
             const note = notes[Number(article.dataset.note)];
             let slot = target.closest('.media-block') || article.querySelector('.media-editor[open]')?.closest('.media-block');
             for (const file of files) {
@@ -40,7 +41,7 @@ NoteSteps.createImporter = function (container, storage, history) {
                 if (!event.dataTransfer.types.includes('Files')) return;
                 event.preventDefault();
                 const article = event.target.closest('.note-step');
-                if (!article) return;
+                if (!article || article.matches('.is-locked')) return;
                 if (name === 'dragover') {
                     article.classList.add('dragging');
                     event.dataTransfer.dropEffect = 'copy';

@@ -270,7 +270,7 @@ function initSidebarClickHandler() {
 // LOAD PAGE
 // ======================
 function updateLessonTitle() {
-    const frame = mainLandingPage.querySelector(".note-editor");
+    const frame = mainLandingPage.querySelector(".note-steps");
     if (frame) {
         frame.title = currentPage.title;
         const doc = frame.contentDocument;
@@ -337,7 +337,7 @@ async function loadPage(page) {
         mainLandingPage.append(frame);
     }
 
-    if (page.type === 'note-editor') return openEditor();
+    if (page.type === 'note-steps') return openEditor();
 
     if (!page.file) {
         // Earlier sidebar versions stored the lesson markup on the page itself.
@@ -368,7 +368,7 @@ function initCreatePageButton() {
     function create(title, parentId, index = pages.length) {
         const newPage = {
             id: crypto.randomUUID(), title, parentId,
-            type: 'note-editor', startWithStep: true
+            type: 'note-steps', startWithStep: true
         };
         const next = [...pages];
         next.splice(index, 0, newPage);

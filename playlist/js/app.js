@@ -1,4 +1,5 @@
 // app.js
+import { initPlaylistLetterNav } from "./nav/playlist-letter-nav.js";
 import { initSidebar } from "./ui/sidebar.js";
 import { initKeyboardNav } from "./nav/keyboard-nav.js";
 import { cycleSidebar } from "./nav/side-bar-nav.js";
@@ -9,10 +10,11 @@ const pageWrapper = document.querySelector('.page-wrapper')
 function initApp() {
     const landing = document.querySelector('.main-landing-page');
     landing.addEventListener('focus', () => {
-        landing.querySelector('.note-editor')?.contentDocument?.querySelector('.lesson-page')?.focus();
+        landing.querySelector('.note-steps')?.contentDocument?.querySelector('.lesson-page')?.focus();
     });
     // Set the default before a synchronous lesson can restore its own focus.
     pageWrapper.querySelector('[data-autoload]')?.focus({ preventScroll: true });
+    initPlaylistLetterNav();
     initSidebar();
     initGloablListeners()
 }
@@ -26,7 +28,7 @@ function initGloablListeners(){
             e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable ||
             e.target.closest('dialog, input, textarea, select')) return;
         const landing = document.querySelector('.main-landing-page');
-        const root = landing.querySelector('.note-editor')?.contentDocument || landing;
+        const root = landing.querySelector('.note-steps')?.contentDocument || landing;
         const codes = [...root.querySelectorAll('.note-step pre.copy-code')].filter(code =>
             code.getClientRects().length && !code.closest('[hidden], [inert]') &&
             getComputedStyle(code).visibility === 'visible');
@@ -60,7 +62,7 @@ function initGloablListeners(){
             e.preventDefault();
             if (e.repeat) return;
             guide.open = false;
-            if (document.querySelector('.note-editor')?.resumeLastItem?.(e)) return;
+            if (document.querySelector('.note-steps')?.resumeLastItem?.(e)) return;
             focusLesson(!e.target.closest('.note-step'), true);
         }
     });

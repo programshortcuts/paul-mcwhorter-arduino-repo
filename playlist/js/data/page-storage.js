@@ -8,7 +8,12 @@ export function loadPages() {
 
     if (stored) {
         try {
-            return JSON.parse(stored);
+            const pages = JSON.parse(stored);
+            // Older sidebar entries keep their IDs so saved notes still resolve.
+            for (const page of pages) {
+                if (page.type === 'note-editor') page.type = 'note-steps';
+            }
+            return pages;
         } catch (e) {
             console.warn("Failed to parse pages, resetting.");
             savePages(defaultPages);

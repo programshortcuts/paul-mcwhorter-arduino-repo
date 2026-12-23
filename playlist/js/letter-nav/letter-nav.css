@@ -1,0 +1,41 @@
+:root.letter-nav-on {
+    --letter-nav-bg: #e2f2ff;
+    --focus-background: #c4e1ff;
+}
+:root.dark-mode.letter-nav-on {
+    --letter-nav-bg: #20364c;
+    --focus-background: #33597d;
+}
+.letter-nav-on body,
+.letter-nav-on [data-letter-nav-surface] {
+    background-color: var(--letter-nav-bg);
+}
+.letter-nav-on :focus-visible {
+    outline: 2px solid var(--accent, #195db2);
+    outline-offset: -2px;
+}
+.letter-nav-status {
+    position: fixed;
+    left: .75rem;
+    bottom: 10vh;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s;
+    background: #f3f9ff;
+    color: #114dce;
+    font: 600 1.1rem/1.4 ui-monospace, monospace;
+    padding: .45rem .75rem;
+    border: 1px solid #91b9ed;
+    border-radius: .5rem;
+    box-shadow: 0 3px 14px #12386520;
+}
+.dark-mode .letter-nav-status {
+    color: #86ed95;
+    background: #142535;
+    border-color: #53748d;
+}
+.letter-nav-status.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .letter-nav-status { transition: none; }
+}

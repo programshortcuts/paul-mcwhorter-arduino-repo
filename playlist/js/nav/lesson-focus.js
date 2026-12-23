@@ -44,7 +44,7 @@ function saveSession() {
     if (activeId == null) return;
     // A keyboard move can change the path without firing another focus event.
     const target = document.activeElement;
-    const editor = landing.querySelector('.note-editor')?.contentDocument;
+    const editor = landing.querySelector('.note-steps')?.contentDocument;
     const root = editor?.querySelector('.lesson-page') || landing;
     const focused = root.ownerDocument.activeElement;
     if (root.contains(focused) && !focused.matches('iframe')) {
@@ -152,7 +152,7 @@ export function focusLesson(resume, fromMainKey = false) {
         pending = { origin: document.activeElement, resume, fromMainKey };
         return;
     }
-    const editor = landing.querySelector('.note-editor')?.contentDocument;
+    const editor = landing.querySelector('.note-steps')?.contentDocument;
     const root = editor?.querySelector('.lesson-page') || landing;
     const targets = resume ? [lastElement || restore?.(), lastStep, root.querySelector('.note-step'),
         root.querySelector('#add-note-step'), root] : [root];

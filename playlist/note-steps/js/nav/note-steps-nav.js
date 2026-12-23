@@ -221,8 +221,8 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
         for (let count = 0; count < list.length; count++) {
             index = (index + direction + list.length) % list.length;
             const next = list[index];
-            // Visit each code block once with F/E. Tab still reaches Copy.
-            if (next.matches('.code-container > button')) continue;
+            // F/E skip Lock and Copy. Tab still reaches both.
+            if (next.matches('.step-lock, .code-container > button')) continue;
             // Skip controls that refuse focus or would swallow the next F/E as text.
             if (next.matches('input:not([type="file"]), textarea, select')) continue;
             go(event, next);
@@ -273,6 +273,7 @@ NoteSteps.initKeyboardNav = function (zoom, moveBlock) {
             range.setStart(pre, 0);
             range.setEndBefore(line);
             const offset = range.toString().length;
+            if (pre.closest('.is-locked')) return;
             NoteSteps.editField(pre);
             if (pre.firstChild) window.getSelection().collapse(pre.firstChild, offset);
         }

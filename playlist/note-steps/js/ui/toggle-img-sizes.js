@@ -34,6 +34,7 @@ NoteSteps.createZoom = function (container, storage, history) {
         });
     }
     function resetSize(media) {
+        if (media.closest('.is-locked')) return;
         const block = media.closest('.media-block');
         if (media.matches('img')) {
             const item = storage.notes[block.closest('.note-step').dataset.note].blocks[block.dataset.block];
@@ -111,6 +112,7 @@ NoteSteps.createZoom = function (container, storage, history) {
     }
 
     function resizeMedia(media, grow, heightOnly = false) {
+        if (media.closest('.is-locked')) return;
         const stage = media.closest('.media-stage');
         if (!stage) return;
         const block = stage.closest('.media-block');
@@ -143,6 +145,7 @@ NoteSteps.createZoom = function (container, storage, history) {
     // Claim just the edges before the normal block drag or long press starts.
     let sizing;
     function resizeImage(target) {
+        if (target.closest('.is-locked')) return;
         const stage = target.closest('.media-stage:not(.enlarge)');
         return stage?.querySelector('img:not([hidden])');
     }
@@ -175,7 +178,7 @@ NoteSteps.createZoom = function (container, storage, history) {
     container.addEventListener('pointerdown', event => {
         if (sizing || !event.isPrimary || event.button !== 0 || event.altKey || event.shiftKey) return;
         const image = resizeImage(event.target);
-        if (!image) return;
+        if (!image?.closest('.note-step:focus-within:not(:has(.code-line:focus))')) return;
         const edge = edgeAt(event, image);
         if (!edge) return;
         const block = image.closest('.media-block');
@@ -213,6 +216,10 @@ NoteSteps.createZoom = function (container, storage, history) {
         block.style.setProperty('--media-width', sizing.width + 'px');
     });
 
+    container.addEventListener('step-locking', event => {
+        if (sizing && event.target.contains(sizing.image)) finishResize(true);
+    });
+
     function finishResize(cancel) {
         if (!sizing) return;
         const { image, block, item, id, oldWidth, saved, width } = sizing;
@@ -231,7 +238,7 @@ NoteSteps.createZoom = function (container, storage, history) {
         }
         apply(!cancel);
         if (cancel) return;
-        history.record(apply);
+        history.record(apply, block.closest('.note-step'));
         // A completed resize must not trigger click-to-zoom.
         const ignore = e => {
             if (e.target === image) {

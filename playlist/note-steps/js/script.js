@@ -1,5 +1,7 @@
 (() => {
     if (window.frameElement) {
+        // Allow keyboard navigation before media finishes loading.
+        window.frameElement.dispatchEvent(new Event('letter-nav-ready'));
         const lesson = window.frameElement.lesson;
         const title = window.frameElement.title || lesson?.heading;
         if (lesson) document.body.classList.add('static-lesson');
@@ -33,6 +35,7 @@
     const renderer = NoteSteps.createRenderer(container, template, media);
     const addFiles = importer.bindImports(renderer.renderBlock);
 
+    NoteSteps.initLocks(container, storage);
     NoteSteps.initEditor(container, storage, renderer, history);
     NoteSteps.initTextHistory(container);
     const moveBlock = NoteSteps.createBlockMover(storage, history, zoom);

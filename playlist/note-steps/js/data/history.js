@@ -22,15 +22,16 @@ NoteSteps.createHistory = function (container, storage) {
         redo.hidden = !future.length;
     }
 
-    function record(change) {
-        past.push(change);
+    // Retain step references across renumbering and pause replay at locked changes.
+    function record(change, ...steps) {
+        past.push({ change, steps });
         future.length = 0;
         refresh();
     }
 
     // The renderer has already inserted the new item at this point.
     function added(el, previous = null) {
-        record(describe(el, previous, true));
+        record(describe(el, previous, true), el.closest('.note-step'));
     }
 
     function describe(el, previous, adding) {
@@ -82,15 +83,19 @@ NoteSteps.createHistory = function (container, storage) {
             const ordered = forward ? changes : [...changes].reverse();
             for (const change of ordered) change(forward);
         }
+        const steps = [...targets].map(el => el.closest('.note-step'));
+        if (steps.some(step => step.matches('.is-locked'))) return;
         apply(true);
-        record(apply);
+        record(apply, ...steps);
     }
 
     function move(forward) {
-        const change = (forward ? future : past).pop();
-        if (!change) return false;
-        change(forward);
-        (forward ? past : future).push(change);
+        const stack = forward ? future : past;
+        const entry = stack.at(-1);
+        if (!entry || entry.steps.some(step => step.matches('.is-locked'))) return false;
+        stack.pop();
+        entry.change(forward);
+        (forward ? past : future).push(entry);
         refresh();
         return true;
     }

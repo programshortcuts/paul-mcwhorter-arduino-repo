@@ -54,6 +54,7 @@ NoteSteps.createRenderer = function (container, template, media) {
         NoteSteps.readField(article.querySelector('[data-field="title"]'), note.title);
         container.append(article);
         note.blocks.forEach((block, i) => renderBlock(block, article, i));
+        NoteSteps.showLock(article, note.locked === true);
         return article;
     }
 

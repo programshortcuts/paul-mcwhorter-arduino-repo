@@ -19,6 +19,7 @@
 @import url('ui/editor-toggle-img-sizes.css');
 @import url('ui/media-editor.css');
 @import url('ui/dark-mode.css');
+@import url('../js/letter-nav/letter-nav.css');
 
 body {
     container-type: inline-size;
@@ -57,4 +58,9 @@ h2 {
     .step-img img, .step-vid video {
         transition: none;
     }
+}
+
+.letter-nav-on .main-landing-page,
+.letter-nav-on .lesson-page:focus .note-step {
+    background-color: var(--letter-nav-bg);
 }

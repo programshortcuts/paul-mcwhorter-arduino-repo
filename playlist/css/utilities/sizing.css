@@ -12,11 +12,11 @@
     max-height: 600px;
     max-width:  600px;
 }
-.main-landing-page:has(> .note-editor) {
+.main-landing-page:has(> .note-steps) {
     min-width: 0;
     flex: 1;
 }
-.note-editor {
+.note-steps {
     display: block;
     position: relative;
     z-index: 3;
@@ -55,14 +55,14 @@
     #sideBarList ul li > a {
         font-size: .9375em;
     }
-    .main-content:has(.note-editor) {
+    .main-content:has(.note-steps) {
         height: 100dvh;
     }
-    .main-content:has(.note-editor) > .side-bar {
+    .main-content:has(.note-steps) > .side-bar {
         height: auto;
         overflow-y: auto;
     }
-    .main-landing-page > .note-editor {
+    .main-landing-page > .note-steps {
         height: 100%;
     }
 }

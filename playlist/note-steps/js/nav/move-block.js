@@ -401,7 +401,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
         if (event.repeat) return;
         const down = event.key === 'ArrowDown';
         const neighbor = down ? step.nextElementSibling : step.previousElementSibling;
-        if (!neighbor?.matches('.note-step')) return;
+        if (!neighbor?.matches('.note-step:not(.is-locked)')) return;
 
         const parent = step.parentElement;
         const from = Number(step.dataset.note);
@@ -414,12 +414,13 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             [notes[from], notes[to]] = [notes[to], notes[from]];
         }
         apply(true);
-        history.record(apply);
+        history.record(apply, step, neighbor);
         step.focus({ preventScroll: true });
         step.scrollIntoView({ block: 'start', inline: 'nearest' });
     }
 
     return function moveBlock(event, selection = null, field = event.target) {
+        if (field.closest('.is-locked') || selection?.some(el => el.closest('.is-locked'))) return;
         if (field.matches('.note-step') && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
             return moveStep(event, field);
         }
@@ -452,7 +453,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             (vertical && moveSideParagraphs(fields, blocks, forward));
         if (sideMove) {
             sideMove(true);
-            history.record(sideMove);
+            history.record(sideMove, parent.closest('.note-step'));
             field.focus({ preventScroll: true });
             field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             return;
@@ -517,7 +518,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             replay(false);
             [...parent.children].forEach((el, i) => el.dataset.block = i);
         } else {
-            history.record(replay);
+            history.record(replay, parent.closest('.note-step'));
         }
         field.focus({ preventScroll: true });
         field.scrollIntoView({ block: 'nearest', inline: 'nearest' });
