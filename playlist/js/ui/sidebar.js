@@ -49,8 +49,19 @@ function initSidebarToggle() {
     const background = document.querySelectorAll(".page-header, #playlistNav, .main-landing-page");
     let desktopHidden = panel.hidden;
 
+    // The keyboard and pinch zoom can shrink or pan the visible part of the page.
+    const viewport = window.visualViewport;
+    function positionLauncher() {
+        if (!viewport || !touch.matches || !panel.hidden) return;
+        button.style.setProperty("--visible-bottom", (viewport.offsetTop + viewport.height) + "px");
+        button.style.setProperty("--visible-left", viewport.offsetLeft + "px");
+    }
+    viewport?.addEventListener("resize", positionLauncher);
+    viewport?.addEventListener("scroll", positionLauncher);
+
     function setHidden(hidden, trigger) {
         panel.hidden = hidden;
+        positionLauncher();
         const inline = narrow.matches && !touch.matches && !hidden && trigger === nav;
         // The title opens the same in-flow sidebar as a wide desktop window.
         drawerStyles.media = inline ? "not all" : narrow.media;
@@ -91,7 +102,8 @@ function initSidebarToggle() {
         }
     });
     panel.addEventListener("click", event => {
-        if (mainLandingPage.inert && !isEditMode() && event.target.closest("a[data-page-id]")) {
+        if (mainLandingPage.inert && !isEditMode() && !isFingerTap(event) &&
+            event.target.closest("a[data-page-id]")) {
             toggle(button);
         }
     });
@@ -234,6 +246,12 @@ function confirmPageDelete(links, origin) {
 // ======================
 // CLICK SIDEBAR LINKS
 // ======================
+function isFingerTap(event) {
+    // Older touch browsers send a MouseEvent for the resulting click.
+    return event.pointerType === "touch" ||
+        (!event.pointerType && event.detail > 0 && matchMedia("(pointer: coarse) and (hover: none)").matches);
+}
+
 function initSidebarClickHandler() {
     const sideBarList = document.querySelector("#sideBarList");
 
@@ -273,8 +291,10 @@ function initSidebarClickHandler() {
             return;
         }
         event.preventDefault();
-        if (event.repeat) return;
+        if (!event.repeat) activateLink(link);
+    });
 
+    function activateLink(link) {
         const page = pages.find(item => item.id === link.dataset.pageId);
         if (!page) return;
         const count = sequence?.link === link ? sequence.count + 1 : 1;
@@ -290,9 +310,13 @@ function initSidebarClickHandler() {
             sequence = null;
             focusLesson(false);
         }
-    });
+    }
     sideBarList.addEventListener("focusout", () => sequence = null);
-    document.addEventListener("pointerdown", () => sequence = null);
+    document.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch" || event.target.closest("#sideBarList a") !== sequence?.link) {
+            sequence = null;
+        }
+    });
 
     loadPage(initialLesson(pages, pages[default_sidebar_index]));
     sideBarList.addEventListener("click", (e) => {
@@ -302,6 +326,7 @@ function initSidebarClickHandler() {
 
         // Touch browsers do not always focus a tapped link before the next tap.
         link.focus({ preventScroll: true });
+        if (isFingerTap(e) && !isEditMode()) return activateLink(link);
         rememberSidebarPage(link.dataset.pageId);
         link.parentElement.querySelector(":scope > .submenu-toggle")?.click();
         const page = pages.find(item => item.id === link.dataset.pageId);

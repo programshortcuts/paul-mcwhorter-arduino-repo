@@ -130,15 +130,4 @@ html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
 
 @media (pointer: coarse) and (hover: none) {
     #playlistNav { padding-left: 12px; }
-
-    .main-content > .side-bar:has(#playlist-panel[hidden]) {
-        position: fixed;
-        top: auto;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        left: calc(16px + env(safe-area-inset-left, 0px));
-    }
-    .side-bar #sideBarBtn[aria-expanded="false"] {
-        background: var(--surface, white);
-        box-shadow: 0 2px 12px #0003, 0 0 0 1px var(--chip);
-    }
 }

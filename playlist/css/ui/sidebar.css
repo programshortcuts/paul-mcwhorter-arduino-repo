@@ -170,3 +170,20 @@
     border-radius: 50%;
     touch-action: manipulation;
 }
+
+/* Float only the launcher, independent of the lesson and its scroll container. */
+@media (pointer: coarse) and (hover: none) and ((max-width: 720px) or (max-height: 500px)) {
+    .main-content > .side-bar:has(#playlist-panel[hidden]) {
+        display: contents;
+    }
+    .side-bar #sideBarBtn[aria-expanded="false"] {
+        position: fixed;
+        z-index: 20;
+        top: calc(var(--visible-bottom, 100dvh) - 44px - 16px - env(safe-area-inset-bottom, 0px));
+        left: calc(var(--visible-left, 0px) + 16px + env(safe-area-inset-left, 0px));
+        width: 44px;
+        border-radius: 50%;
+        background: var(--surface, white);
+        box-shadow: 0 2px 12px #0003, 0 0 0 1px rgb(120 120 128 / 16%);
+    }
+}
