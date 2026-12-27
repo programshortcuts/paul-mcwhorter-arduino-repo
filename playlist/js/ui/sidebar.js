@@ -43,9 +43,15 @@ function initSidebarToggle() {
 
     const nav = document.querySelector("#playlistNav");
 
-    function toggle(trigger) {
-        trigger.focus({ preventScroll: true });
-        panel.hidden = !panel.hidden;
+    const mobile = matchMedia("(max-width: 720px)");
+    const background = document.querySelectorAll(".page-header, #playlistNav, .main-landing-page");
+    let desktopHidden = panel.hidden;
+
+    function setHidden(hidden) {
+        panel.hidden = hidden;
+        const overlay = mobile.matches && !hidden;
+        for (const element of background) element.inert = overlay;
+        if (!mobile.matches) desktopHidden = hidden;
         button.setAttribute("aria-expanded", String(!panel.hidden));
         nav.setAttribute("aria-expanded", String(!panel.hidden));
         if (panel.hidden && isEditMode()) {
@@ -53,6 +59,31 @@ function initSidebarToggle() {
             renderSidebar();
         }
     }
+
+    function toggle(trigger) {
+        setHidden(!panel.hidden);
+        (mobile.matches ? button : trigger).focus({ preventScroll: true });
+    }
+
+    function syncLayout() {
+        if (mobile.matches && sidebar.contains(document.activeElement)) button.focus();
+        setHidden(mobile.matches || desktopHidden);
+    }
+    mobile.addEventListener("change", syncLayout);
+    syncLayout();
+
+    sidebar.addEventListener("keydown", event => {
+        if (mobile.matches && !panel.hidden && event.key === "Escape" &&
+            !isEditMode() && !event.target.closest("dialog, input")) {
+            event.preventDefault();
+            toggle(button);
+        }
+    });
+    panel.addEventListener("click", event => {
+        if (mobile.matches && !isEditMode() && event.target.closest("a[data-page-id]")) {
+            toggle(button);
+        }
+    });
 
     let swipe;
     let swiped = false;

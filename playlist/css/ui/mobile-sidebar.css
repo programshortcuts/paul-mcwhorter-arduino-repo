@@ -1,0 +1,110 @@
+#playlistNav {
+    padding: 6px 12px 6px 64px;
+    min-height: 56px;
+}
+#playlistNav h2 { font-size: 1rem; }
+
+.main-content > .side-bar {
+    --chip: rgb(120 120 128 / 16%);
+    position: absolute;
+    z-index: 20;
+    top: -50px;
+    left: 10px;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+}
+.side-bar #sideBarBtn {
+    background: var(--chip);
+    border-radius: 50%;
+    touch-action: pan-y;
+}
+#sideBarBtn line:nth-child(2) { transform: translateY(2px) scaleX(.7); }
+#sideBarBtn line:last-child { display: none; }
+html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
+
+.main-content > .side-bar:has(#playlist-panel:not([hidden])) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(90deg, #ffffffed, #ffffffa8);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: #19191b;
+    font-size: 1rem;
+}
+.dark-mode .main-content > .side-bar:has(#playlist-panel:not([hidden])) {
+    background: linear-gradient(90deg, #101010f5, #0009);
+    color: whitesmoke;
+}
+.side-bar #sideBarBtn[aria-expanded=true] { position: absolute; right: 16px; z-index: 1; }
+#playlist-panel:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+    gap: 10px;
+}
+#playlist-panel h2, #playlist-panel #sideBarList {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+#playlist-panel h2 {
+    padding: 10px;
+    font-size: 1.3rem;
+    color: inherit;
+}
+#sideBarList {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+#sideBarList li { margin: 0; }
+#playlist-panel #sideBarList :is(a, .submenu-toggle) {
+    color: inherit;
+    padding: 11px 10px;
+    border-radius: 14px;
+    min-height: 46px;
+}
+#sideBarList .submenu-toggle { min-width: 44px; }
+#playlist-panel button {
+    border: none;
+    border-radius: 24px;
+    min-height: 44px;
+    padding-inline: 14px;
+}
+.side-bar-btns-container, .sidebar-history {
+    margin: 0;
+    gap: 8px;
+}
+.side-bar-btns-container button, .sidebar-history button {
+    flex: none;
+    background: var(--chip);
+    color: inherit;
+}
+#createSidePage { background: #0075db; color: white; }
+#createSidePage::after { content: " New"; }
+#editSideBarBtn { font-size: 0; }
+#editSideBarBtn::after { content: "Edit"; font-size: .95rem; }
+#editSideBarBtn[aria-pressed=true]::after { content: "Done"; }
+
+@media (prefers-reduced-motion: no-preference) {
+    #playlist-panel:not([hidden]) { animation: reveal-playlist .22s ease-out; }
+    @keyframes reveal-playlist {
+        from { opacity: 0; transform: translateX(-32px); }
+    }
+}
+#sideBarBtn[aria-expanded=true] svg { display: none; }
+#sideBarBtn[aria-expanded=true]::after { content: "×"; font-size: 1.5rem; }
+
+#playlist-panel :is(a, h2, button) { font-family: system-ui, sans-serif; }
+#playlist-panel h2 { font-weight: 600; }
+.side-bar-btns-container { justify-content: space-between; }
+.sidebar-history:not(:has(button:not([hidden]))) { display: none; }
+#playlist-panel:not(:has(.sidebar-history button:not([hidden]))) .side-bar-btns-container {
+    grid-column: 1 / -1;
+}
