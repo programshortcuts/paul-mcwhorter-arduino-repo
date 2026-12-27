@@ -53,7 +53,7 @@ function initSidebarToggle() {
         panel.hidden = hidden;
         const inline = narrow.matches && !touch.matches && !hidden && trigger === nav;
         // The title opens the same in-flow sidebar as a wide desktop window.
-        drawerStyles.disabled = inline;
+        drawerStyles.media = inline ? "not all" : narrow.media;
         const overlay = narrow.matches && !hidden && !inline;
         for (const element of background) element.inert = overlay;
         if (!narrow.matches) desktopHidden = hidden;
