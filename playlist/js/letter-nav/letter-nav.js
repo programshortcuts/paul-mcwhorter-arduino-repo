@@ -48,8 +48,10 @@ export function initLetterNav({ targets, shortcuts = {}, frames, numbers, passTh
         }
 
         const docs = [document, ...frameDocs()];
+        // A numbered title like "2. Example" matches both 2 and E.
+        const initial = digit ? /[a-z0-9]/i : /[a-z]/i;
         const matches = docs.flatMap(doc => [...doc.querySelectorAll(targets)]).filter(el =>
-            el.textContent.match(/[a-z0-9]/i)?.[0].toLowerCase() === (digit ?? key) && visible(el));
+            el.textContent.match(initial)?.[0].toLowerCase() === (digit ?? key) && visible(el));
         // Keep the original number scope when a match moves focus into another list or frame.
         const continuing = !event.shiftKey && cycle?.key === (digit ?? key) && cycle.last === target;
         let primary;

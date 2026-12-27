@@ -11,7 +11,7 @@ initLetterNav({
 });
 ```
 
-Command + Shift + X toggles the mode. Matching uses the first English letter or digit in each visible target's text. Targets must already be focusable. Shift reverses letter cycling. Inputs, editable text, dialogs and modified commands keep their normal behavior.
+Command + Shift + X toggles the mode. Letters match the first English letter, skipping leading numbers and punctuation. Digits still match a leading digit, so both 2 and E reach “2. Example”. Targets must already be focusable. Shift reverses letter cycling. Inputs, editable text, dialogs and modified commands keep their normal behavior.
 
 - Set `frames` to a selector for same-origin iframes. Load the stylesheet in those documents as well. Frames bind on load. To bind earlier, call `window.frameElement.dispatchEvent(new Event('letter-nav-ready'))` during frame initialization.
 - Use `data-letter-nav-surface` on opaque panels to give them the mode background.
