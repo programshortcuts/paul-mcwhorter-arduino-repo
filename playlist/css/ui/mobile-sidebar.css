@@ -27,9 +27,10 @@ html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
 .main-content > .side-bar:has(#playlist-panel:not([hidden])) {
     position: fixed;
     inset: 0;
-    width: 100%;
+    width: 50%;
+    box-shadow: 4px 0 24px #0002;
     height: 100dvh;
-    padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    padding: max(12px, env(safe-area-inset-top)) min(16px, 2vw) max(16px, env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     background: linear-gradient(90deg, #ffffffed, #ffffffa8);
@@ -47,7 +48,7 @@ html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: 10px;
 }
 #playlist-panel h2, #playlist-panel #sideBarList {
@@ -56,12 +57,15 @@ html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
 }
 #playlist-panel h2 {
     padding: 10px;
+    padding-right: 52px;
+    overflow-wrap: anywhere;
     font-size: 1.3rem;
     color: inherit;
 }
 #sideBarList {
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
 }
 #sideBarList li { margin: 0; }
 #playlist-panel #sideBarList :is(a, .submenu-toggle) {
@@ -105,6 +109,20 @@ html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
 #playlist-panel h2 { font-weight: 600; }
 .side-bar-btns-container { justify-content: space-between; }
 .sidebar-history:not(:has(button:not([hidden]))) { display: none; }
-#playlist-panel:not(:has(.sidebar-history button:not([hidden]))) .side-bar-btns-container {
-    grid-column: 1 / -1;
+.sidebar-history { justify-content: end; }
+
+/* Taps on the dimmed half bubble to the sidebar dismissal handler. */
+.side-bar:has(#playlist-panel:not([hidden]))::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 100%;
+    width: 100%;
+    background: #0004;
+    cursor: pointer;
+}
+
+@media (max-width: 375px) {
+    .side-bar #sideBarBtn[aria-expanded=true] { right: 6px; }
+    #playlist-panel h2 { padding-inline: 4px 44px; font-size: 1.1rem; }
+    #playlist-panel button { padding-inline: 9px; }
 }
