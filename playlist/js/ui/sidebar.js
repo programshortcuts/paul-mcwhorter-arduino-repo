@@ -51,17 +51,22 @@ function initSidebarToggle() {
 
     // The keyboard and pinch zoom can shrink or pan the visible part of the page.
     const viewport = window.visualViewport;
-    function positionLauncher() {
-        if (!viewport || !touch.matches || !panel.hidden) return;
+    function positionSidebar() {
+        if (!viewport || !touch.matches) return;
+        if (!panel.hidden) {
+            sidebar.style.setProperty("--visible-top", viewport.offsetTop + "px");
+            sidebar.style.setProperty("--visible-height", viewport.height + "px");
+            return;
+        }
         button.style.setProperty("--visible-bottom", (viewport.offsetTop + viewport.height) + "px");
         button.style.setProperty("--visible-left", viewport.offsetLeft + "px");
     }
-    viewport?.addEventListener("resize", positionLauncher);
-    viewport?.addEventListener("scroll", positionLauncher);
+    viewport?.addEventListener("resize", positionSidebar);
+    viewport?.addEventListener("scroll", positionSidebar);
 
     function setHidden(hidden, trigger) {
         panel.hidden = hidden;
-        positionLauncher();
+        positionSidebar();
         const inline = narrow.matches && !touch.matches && !hidden && trigger === nav;
         // The title opens the same in-flow sidebar as a wide desktop window.
         drawerStyles.media = inline ? "not all" : narrow.media;
@@ -249,13 +254,14 @@ function confirmPageDelete(links, origin) {
 function isFingerTap(event) {
     // Older touch browsers send a MouseEvent for the resulting click.
     return event.pointerType === "touch" ||
-        (!event.pointerType && event.detail > 0 && matchMedia("(pointer: coarse) and (hover: none)").matches);
+        (event.detail > 0 && matchMedia("(pointer: coarse) and (hover: none)").matches);
 }
 
 function initSidebarClickHandler() {
     const sideBarList = document.querySelector("#sideBarList");
 
     let sequence;
+    let tappedLink;
     let savedOpen;
     sideBarList.addEventListener("keydown", event => {
         const link = event.target.closest("a[data-page-id]");
@@ -284,6 +290,7 @@ function initSidebarClickHandler() {
         target?.focus();
     });
     document.addEventListener("keydown", event => {
+        tappedLink = null;
         const link = event.target.closest("#sideBarList a");
         if (!link || event.key !== "Enter" || event.metaKey || event.ctrlKey ||
             event.altKey || event.shiftKey || event.isComposing || event.defaultPrevented) {
@@ -313,9 +320,12 @@ function initSidebarClickHandler() {
     }
     sideBarList.addEventListener("focusout", () => sequence = null);
     document.addEventListener("pointerdown", event => {
-        if (event.pointerType !== "touch" || event.target.closest("#sideBarList a") !== sequence?.link) {
-            sequence = null;
-        }
+        sequence = null;
+        if (event.target.closest("#sideBarList a") !== tappedLink) tappedLink = null;
+    }, true);
+    document.addEventListener("pointercancel", () => tappedLink = null);
+    sideBarList.closest(".side-bar").addEventListener("focusin", event => {
+        if (event.target !== tappedLink) tappedLink = null;
     });
 
     loadPage(initialLesson(pages, pages[default_sidebar_index]));
@@ -326,7 +336,17 @@ function initSidebarClickHandler() {
 
         // Touch browsers do not always focus a tapped link before the next tap.
         link.focus({ preventScroll: true });
-        if (isFingerTap(e) && !isEditMode()) return activateLink(link);
+        if (isFingerTap(e) && !isEditMode()) {
+            // A parent may collapse on tap one. Tap two still enters its lesson.
+            if (tappedLink === link) {
+                tappedLink = null;
+                focusLesson(false);
+                return;
+            }
+            tappedLink = link;
+        } else {
+            tappedLink = null;
+        }
         rememberSidebarPage(link.dataset.pageId);
         link.parentElement.querySelector(":scope > .submenu-toggle")?.click();
         const page = pages.find(item => item.id === link.dataset.pageId);
