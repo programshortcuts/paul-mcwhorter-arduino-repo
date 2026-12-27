@@ -82,14 +82,24 @@ export function editPageName(link, save, parent = null) {
             input.replaceWith(link);
         }
     }
-    input.addEventListener("blur", cancel, { once: true });
+    // The iOS keyboard checkmark can dismiss the field without sending Enter.
+    function onBlur() {
+        const title = input.value.trim();
+        if (parent && title && matchMedia("(any-pointer: coarse)").matches) {
+            save(title);
+        } else {
+            cancel();
+        }
+    }
+    if (parent) input.enterKeyHint = "done";
+    input.addEventListener("blur", onBlur, { once: true });
     input.addEventListener("keydown", event => {
         event.stopPropagation();
         if (event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
         event.preventDefault();
         if (event.repeat) return;
         const title = input.value.trim();
-        input.removeEventListener("blur", cancel);
+        input.removeEventListener("blur", onBlur);
         if (event.key === "Enter" && title && title !== link.textContent) save(title);
         else {
             cancel();
