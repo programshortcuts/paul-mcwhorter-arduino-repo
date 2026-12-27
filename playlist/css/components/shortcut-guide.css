@@ -14,19 +14,31 @@
 }
 
 .shortcut-columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 1rem 2rem;
-    margin-top: 12px;
+    margin-top: 10px;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
 }
 
-.shortcut-columns h3 {
+.shortcut-category {
+    border-top: 1px solid var(--line, #d9e1e8);
+    padding: 0 8px;
+}
+
+.shortcut-category > summary {
+    padding: 11px 0;
+    color: var(--accent, #294f74);
     font-size: 1rem;
-    color: #294f74;
+}
+.shortcut-category[open] { padding-bottom: 12px; }
+.shortcut-guide summary:focus-visible {
+    outline: 2px solid var(--accent, #3562b5);
+    outline-offset: -2px;
 }
 
 .shortcut-columns p {
-    margin-top: 7px;
+    padding: 5px 0;
+    max-width: 82ch;
+    overflow-wrap: anywhere;
 }
 
 .shortcut-columns kbd {
@@ -36,7 +48,8 @@
     border-radius: 4px;
     background: #f3f6f9;
     font-weight: bold;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
 }
 
 .page-header {
@@ -45,6 +58,7 @@
     gap: 6px;
 }
 .page-header .shortcut-guide[open] {
+    min-width: 0;
     order: 1;
     flex-basis: 100%;
     margin-bottom: 10px;

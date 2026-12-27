@@ -67,8 +67,8 @@
 }
 
 @container (max-width: 720px) {
-    /* Only reserve a side column when the following text can use it. */
-    .note-blocks > .media-block:not(.is-resizing):not([data-code-side]):not([data-float]:has(+ .note-text:not([data-stacked], [data-code-side]))) {
+    /* Keep the same media width when its text moves below it. */
+    .note-blocks > .media-block:not(.is-resizing):not([data-code-side]):not([data-float]:has(+ .note-text:not([data-code-side]))) {
         clear: both;
         float: none;
         display: block;

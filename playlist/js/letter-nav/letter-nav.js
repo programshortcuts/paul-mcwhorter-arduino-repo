@@ -1,5 +1,5 @@
 // Mount once on the host page. A cycle can span same-origin frames.
-export function initLetterNav({ targets, shortcuts = {}, frames, numbers, passThrough }) {
+export function initLetterNav({ targets, localTargets, shortcuts = {}, frames, numbers, passThrough }) {
     let enabled = false;
     let cycle;
     let timer;
@@ -50,8 +50,13 @@ export function initLetterNav({ targets, shortcuts = {}, frames, numbers, passTh
         const docs = [document, ...frameDocs()];
         // A numbered title like "2. Example" matches both 2 and E.
         const initial = digit ? /[a-z0-9]/i : /[a-z]/i;
-        const matches = docs.flatMap(doc => [...doc.querySelectorAll(targets)]).filter(el =>
-            el.textContent.match(initial)?.[0].toLowerCase() === (digit ?? key) && visible(el));
+        const matchesKey = el =>
+            el.textContent.match(initial)?.[0].toLowerCase() === (digit ?? key) && visible(el);
+        // Keep matching initials inside an open menu, even for global shortcuts.
+        const local = localTargets && !digit
+            ? [...document.querySelectorAll(localTargets)].filter(matchesKey) : [];
+        const matches = local.length ? local :
+            docs.flatMap(doc => [...doc.querySelectorAll(targets)]).filter(matchesKey);
         // Keep the original number scope when a match moves focus into another list or frame.
         const continuing = !event.shiftKey && cycle?.key === (digit ?? key) && cycle.last === target;
         let primary;
@@ -60,7 +65,7 @@ export function initLetterNav({ targets, shortcuts = {}, frames, numbers, passTh
             // Let the application's own number handler run when it has no extra matches.
             if (primary === null) return;
         } else {
-            primary = [shortcuts[key]?.()];
+            primary = local.length ? [] : [shortcuts[key]?.()];
         }
         event.preventDefault();
         event.stopImmediatePropagation();

@@ -37,6 +37,7 @@ function numbers(event, digit, matches) {
 export function initPlaylistLetterNav() {
     initLetterNav({
         frames: 'iframe.note-steps',
+        localTargets: '.shortcut-guide[open] .shortcut-category > summary',
         targets: '#sideBarList a, .note-step [data-field="title"], .note-text > p, .code-line, .attachment a',
         shortcuts: {
             s: () => document.querySelector('#sideBarBtn'),

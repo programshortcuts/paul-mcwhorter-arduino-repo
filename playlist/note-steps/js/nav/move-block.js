@@ -125,7 +125,7 @@ NoteSteps.createBlockMover = function (storage, history, zoom) {
             changes.push(forward => setLayout(node, item, forward ? next : original));
         }
         if (down) {
-            if (previous === media) update(media, { stacked: true });
+            // Clear the float on the text only. The media keeps its side and size.
             update(first, { stacked: true });
         } else {
             if (!media.dataset.float) {

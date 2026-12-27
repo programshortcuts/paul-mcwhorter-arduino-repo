@@ -21,7 +21,6 @@
 
 .dark-mode a,
 .dark-mode .side-bar h2,
-.dark-mode .shortcut-columns h3,
 .dark-mode #sideBarList a,
 .dark-mode #sideBarList .submenu-toggle {
     color: var(--accent);

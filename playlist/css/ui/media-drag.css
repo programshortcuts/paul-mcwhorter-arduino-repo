@@ -39,7 +39,7 @@
 .note-blocks:has(> [data-float]) > .media-block[data-stacked]:not([data-float]) {
     display: block;
 }
-.note-blocks > .media-block[data-stacked]:not([data-float]) {
+.note-blocks > .media-block[data-stacked]:not([data-float], .is-resizing) {
     flex-basis: 100%;
 }
 .note-blocks > :is(.note-text, .code-container)[data-stacked] {
