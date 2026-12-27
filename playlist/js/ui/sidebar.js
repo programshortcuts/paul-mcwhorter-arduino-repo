@@ -43,13 +43,18 @@ function initSidebarToggle() {
 
     const nav = document.querySelector("#playlistNav");
 
-    const narrow = matchMedia("screen and (max-width: 720px)");
+    const drawerStyles = document.querySelector("#drawerStyles");
+    const narrow = matchMedia(drawerStyles.media);
+    const touch = matchMedia("(pointer: coarse) and (hover: none)");
     const background = document.querySelectorAll(".page-header, #playlistNav, .main-landing-page");
     let desktopHidden = panel.hidden;
 
-    function setHidden(hidden) {
+    function setHidden(hidden, trigger) {
         panel.hidden = hidden;
-        const overlay = narrow.matches && !hidden;
+        const inline = narrow.matches && !touch.matches && !hidden && trigger === nav;
+        // The title opens the same in-flow sidebar as a wide desktop window.
+        drawerStyles.disabled = inline;
+        const overlay = narrow.matches && !hidden && !inline;
         for (const element of background) element.inert = overlay;
         if (!narrow.matches) desktopHidden = hidden;
         button.setAttribute("aria-expanded", String(!panel.hidden));
@@ -61,15 +66,21 @@ function initSidebarToggle() {
     }
 
     function toggle(trigger) {
-        setHidden(!panel.hidden);
-        (narrow.matches ? button : trigger).focus({ preventScroll: true });
+        setHidden(!panel.hidden, trigger);
+        (nav.inert ? button : trigger).focus({ preventScroll: true });
     }
 
     function syncLayout() {
         if (narrow.matches && sidebar.contains(document.activeElement)) button.focus();
         setHidden(narrow.matches || desktopHidden);
     }
+    mainLandingPage.addEventListener("beforelessonfocus", () => {
+        if (mainLandingPage.inert) toggle(button);
+    });
     narrow.addEventListener("change", syncLayout);
+    touch.addEventListener("change", () => {
+        if (narrow.matches) syncLayout();
+    });
     syncLayout();
 
     sidebar.addEventListener("keydown", event => {
@@ -80,7 +91,7 @@ function initSidebarToggle() {
         }
     });
     panel.addEventListener("click", event => {
-        if (narrow.matches && !isEditMode() && event.target.closest("a[data-page-id]")) {
+        if (mainLandingPage.inert && !isEditMode() && event.target.closest("a[data-page-id]")) {
             toggle(button);
         }
     });

@@ -147,7 +147,10 @@ export function focusAddText(event) {
     if (!event.repeat) button.focus();
 }
 
-export function focusLesson(resume, fromMainKey = false) {
+export function focusLesson(resume, fromMainKey = false, event) {
+    // Release the drawer's inert background before focusing the lesson or its iframe.
+    if (landing.inert) landing.dispatchEvent(new Event('beforelessonfocus'));
+    if (event && landing.querySelector('.note-steps')?.resumeLastItem?.(event)) return;
     if (!ready) {
         pending = { origin: document.activeElement, resume, fromMainKey };
         return;

@@ -4,6 +4,8 @@
 }
 #playlistNav h2 { font-size: 1rem; }
 
+html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
+
 .main-content > .side-bar {
     --chip: rgb(120 120 128 / 16%);
     position: absolute;
@@ -22,7 +24,6 @@
 }
 #sideBarBtn line:nth-child(2) { transform: translateY(2px) scaleX(.7); }
 #sideBarBtn line:last-child { display: none; }
-html:has(#playlist-panel:not([hidden])) { overflow: hidden; }
 
 .main-content > .side-bar:has(#playlist-panel:not([hidden])) {
     position: fixed;

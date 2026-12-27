@@ -14,7 +14,6 @@
 @import url('utilities/layout.css');
 @import url('utilities/sizing.css');
 @import url('ui/dark-mode.css');
-@import url('ui/mobile-sidebar.css') screen and (max-width: 720px);
 @import url('../js/letter-nav/letter-nav.css');
 
 .letter-nav-on .side-bar,

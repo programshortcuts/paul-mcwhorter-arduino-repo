@@ -62,8 +62,7 @@ function initGloablListeners(){
             e.preventDefault();
             if (e.repeat) return;
             guide.open = false;
-            if (document.querySelector('.note-steps')?.resumeLastItem?.(e)) return;
-            focusLesson(!e.target.closest('.note-step'), true);
+            focusLesson(!e.target.closest('.note-step'), true, e);
         }
     });
     guide.addEventListener('focusout', event => {

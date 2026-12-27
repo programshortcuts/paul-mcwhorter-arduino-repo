@@ -64,3 +64,10 @@ h2 {
 .letter-nav-on .lesson-page:focus .note-step {
     background-color: var(--letter-nav-bg);
 }
+
+@media (max-width: 720px) and (pointer: coarse) and (hover: none) {
+    /* Leave swipe room inside the scrolling lesson, above the floating menu. */
+    .main-landing-page {
+        padding-bottom: calc(clamp(120px, 25dvh, 240px) + env(safe-area-inset-bottom, 0px));
+    }
+}
