@@ -60,7 +60,7 @@
         height: auto;
         min-height: 0;
     }
-    .main-content:has(.note-steps) > .side-bar:not(:has(#playlist-panel[hidden])) {
+    .main-content:has(.note-steps) > .side-bar:has(#playlist-panel:not([hidden])) {
         height: 100%;
         overflow-y: auto;
     }
